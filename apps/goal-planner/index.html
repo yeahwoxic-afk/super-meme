@@ -125,6 +125,7 @@ form.f{display:flex;flex-direction:column;gap:12px}
 .pray .pt{font-size:18px;font-weight:750;min-width:58px}
 .pray.done .pn{color:var(--mute);text-decoration:line-through}
 .linkbtn{background:none;border:0;padding:0;color:var(--acc);font-size:13px;font-weight:600}
+.toast button{background:none;border:0;color:var(--acc);font-weight:750;margin-left:12px;padding:0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 90px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;max-width:calc(100% - 32px)}
 @media (max-width:420px){.cell{min-height:50px;padding:5px}.money3 b{font-size:16px}}
 </style>
@@ -303,7 +304,12 @@ const ui={route:'month',day:null,addTab:'task',finYm:TODAY.slice(0,7),moneyType:
 function curDay(){return ui.day||(inMonth(TODAY)?TODAY:S.month.start)}
 function readHash(){const h=location.hash.slice(1);ui.route=ROUTES.includes(h)?h:'month'}
 function commit(msg){save();render();renderSheet();if(msg)toast(msg)}
-function moveSub(s,date){if(s.date&&date!==s.date&&!s.done)s.moves=(s.moves||0)+1;s.date=date}
+/** Перенос задачи. Перенос на более раннюю дату (возврат) не считается переносом и снимает один из счётчика. */
+function moveSub(s,date){
+  if(!s.date||date===s.date){s.date=date;return}
+  if(!s.done){if(date>s.date)s.moves=(s.moves||0)+1;else s.moves=Math.max(0,(s.moves||0)-1)}
+  s.prev=s.date;delete s.carriedFrom;s.date=date;
+}
 
 /* ===================== components ===================== */
 const I={
@@ -380,12 +386,15 @@ function screenDay(){
   const evs=S.events.filter(e=>e.date===d);
   const label=d===TODAY?'Сегодня':d===addDays(TODAY,1)?'Завтра':d===addDays(TODAY,-1)?'Вчера':DWF[dow(d)];
   const left=ts.filter(s=>!s.done).length;
+  const back={};ts.filter(s=>s.carriedFrom&&!s.done).forEach(s=>{(back[s.carriedFrom]=back[s.carriedFrom]||[]).push(s)});
+  const backHtml=Object.entries(back).map(([from,xs])=>`<div class="warnbox row between" style="margin-top:12px;border-color:var(--acc)"><span>${xs.length} ${plural(xs.length,'задача перенесена','задачи перенесены','задач перенесено')} с ${dShort(from)}</span><button class="btn2" data-a="carryback" data-d="${d}" data-from="${from}">Вернуть на ${dShort(from)}</button></div>`).join('');
   return topbar(label,`${DWF[dow(d)]}, ${dLong(d)}`)+
   `<div class="row between"><button class="iconbtn" data-a="dy" data-n="-1" aria-label="Предыдущий день">${I.left}</button><button class="chip" data-a="add" data-tab="task" data-d="${d}">+ Задача</button><button class="iconbtn" data-a="dy" data-n="1" aria-label="Следующий день">${I.right}</button></div>
+   ${backHtml}
    ${evs.length?`<div class="section"><h2>События дня</h2>${evs.map(eventRow).join('')}</div>`:''}
    ${dailyBlock(d)}
    <div class="section"><h2>Задачи</h2>${ts.length?ts.map(taskRow).join(''):'<div class="empty">На этот день задач нет.</div>'}</div>
-   ${left&&d<=TODAY?`<div class="section"><button class="btn2" data-a="carry" data-d="${d}">Перенести невыполненное на завтра</button></div>`:''}`;
+   ${left&&d<=TODAY?`<div class="section"><button class="btn2" data-a="carry" data-d="${d}">Перенести невыполненное на завтра (${left})</button></div>`:''}`;
 }
 function namazBlock(d){
   const c=namazCfg(),t=prayerTimes(d,c);
@@ -565,9 +574,11 @@ function moveSheet(id){return()=>{
   const s=subById(id);if(!s)return null;
   const base=s.date>=TODAY?s.date:TODAY;
   return head('Перенести',esc(s.title))+`<div class="stack">
-    <div class="btnrow"><button class="btn2" data-a="moveto" data-id="${id}" data-d="${addDays(TODAY,1)}">Завтра · ${dShort(addDays(TODAY,1))}</button><button class="btn2" data-a="moveto" data-id="${id}" data-d="${addDays(base,7)}">Через неделю · ${dShort(addDays(base,7))}</button></div>
+    ${s.prev&&s.prev!==s.date?`<button class="btnp" data-a="moveto" data-id="${id}" data-d="${s.prev}">Вернуть обратно на ${dShort(s.prev)}</button>`:''}
+    <div class="btnrow">${[[addDays(s.date,-1),'На день раньше'],[TODAY,'Сегодня'],[addDays(TODAY,1),'Завтра'],[addDays(base,7),'Через неделю']].filter(([x],i,a)=>x!==s.date&&a.findIndex(y=>y[0]===x)===i).map(([x,l])=>`<button class="btn2" data-a="moveto" data-id="${id}" data-d="${x}">${l} · ${dShort(x)}</button>`).join('')}</div>
+    <div class="hint">Или выберите любой день:</div>
     <form class="f" data-f="move" data-id="${id}" style="flex-direction:row"><input id="mv-date" type="date" name="date" value="${s.date}" required><button class="btnp" type="submit">Перенести</button></form>
-    <div class="hint">После третьего переноса задача помечается «Застряла».</div></div>`}}
+    <div class="hint">После третьего переноса вперёд задача помечается «Застряла». Возврат на более ранний день не считается.</div></div>`}}
 function goalSheet(id){return()=>{
   const g=goalById(id);if(!g)return null;
   const keys=S.keyTasks.filter(k=>k.goalId===g.id);
@@ -623,7 +634,7 @@ function render(){
   $('#nav').innerHTML=[['month','Месяц'],['day','День'],['goals','Цели'],['namaz','Намаз'],['money','Финансы']].map(([k,v])=>`<button class="${r===k?'on':''}" data-a="nav" data-r="${k}" aria-current="${r===k?'page':'false'}">${I[k]}<span>${v}</span></button>`).join('');
 }
 let toastT;
-function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,1800)}
+function toast(m,act,label){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.dataset.a=act;b.textContent=label||'Отменить';t.appendChild(b)}t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,act?6000:1800)}
 function arm(el,text){if(el.dataset.armed)return true;el.dataset.armed='1';el.textContent=text||'Нажмите ещё раз, чтобы удалить';return false}
 
 /* ===================== actions ===================== */
@@ -661,7 +672,9 @@ const A={
   editgoal:d=>openSheet(()=>{const g=goalById(d.id);return g?head('Изменить цель')+goalForm(g):null}),
   delgoal:(d,el)=>{if(!arm(el,'Удалить вместе с шагами и задачами? Нажмите ещё раз'))return;const ks=S.keyTasks.filter(k=>k.goalId===d.id).map(k=>k.id);S.subtasks=S.subtasks.filter(s=>!ks.includes(s.keyTaskId));S.keyTasks=S.keyTasks.filter(k=>k.goalId!==d.id);S.goals=S.goals.filter(g=>g.id!==d.id);S.events.forEach(e=>{if(e.goalId===d.id)e.goalId=''});closeAll();commit('Цель удалена')},
   delevent:(d,el)=>{if(!arm(el))return;S.events=S.events.filter(e=>e.id!==d.id);closeAll();commit('Событие удалено')},
-  carry:d=>{const t=addDays(d.d,1);let c=0;S.subtasks.forEach(s=>{if(s.date===d.d&&!s.done){moveSub(s,t);c++}});commit(`Перенесено на завтра: ${c}`)},
+  carry:(d,el)=>{if(!arm(el,'Точно перенести на завтра? Нажмите ещё раз'))return;const t=addDays(d.d,1);let c=0;S.subtasks.forEach(s=>{if(s.date===d.d&&!s.done){moveSub(s,t);s.carriedFrom=d.d;c++}});ui.lastCarry={from:d.d,to:t};commit();toast(`Перенесено на завтра: ${c}`,'undocarry')},
+  undocarry:()=>{const l=ui.lastCarry;if(!l)return;A.carryback({d:l.to,from:l.from});ui.lastCarry=null},
+  carryback:d=>{let c=0;S.subtasks.forEach(s=>{if(s.date===d.d&&s.carriedFrom===d.from&&!s.done){moveSub(s,d.from);c++}});$('#toast').hidden=true;commit(`Возвращено на ${dShort(d.from)}: ${c}`)},
   addop:d=>{ui.moneyType=d.t;openSheet(()=>head('Новая операция')+opForm(null))},
   mtype:d=>{ui.moneyType=d.t;renderSheet()},
   pickcat:d=>{const i=$('#of-cat');if(i)i.value=d.c;const n=$('#of-note');if(n){n.placeholder=d.c===OTHER?'На что именно — обязательно':'';if(d.c===OTHER)n.focus()}},
