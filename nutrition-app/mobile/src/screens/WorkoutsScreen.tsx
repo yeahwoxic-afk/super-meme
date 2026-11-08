@@ -4,7 +4,7 @@
  */
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { addDays } from '../../../shared/date';
+import { addDays, humanDay } from '../../../shared/date';
 import {
   DURATION_PRESETS,
   INTENSITIES,
@@ -17,6 +17,7 @@ import {
   type WorkoutType,
 } from '../../../shared/workouts';
 import { Button, Card, Chip, Empty, SectionLabel, Title } from '../components/ui';
+import { DayBar, useDay } from '../day';
 import { newId, today, useStore } from '../store';
 import { colors, radius, space } from '../theme';
 
@@ -30,7 +31,8 @@ const CATEGORY_LABEL: Record<WorkoutCategory, string> = { strength: 'Силов�
 
 export function WorkoutsScreen() {
   const { state, dispatch } = useStore();
-  const day = today();
+  const { day, isToday } = useDay();
+  const dayLabel = isToday ? 'сегодня' : humanDay(day).toLowerCase();
   const weight = state.profile!.weightKg;
   const list = state.workouts[day] ?? [];
 
@@ -47,10 +49,10 @@ export function WorkoutsScreen() {
   const kcalIn = Math.round(Number(customKcal));
 
   const week = useMemo(() => {
-    const days = Array.from({ length: 7 }, (_, i) => addDays(day, -i));
+    const days = Array.from({ length: 7 }, (_, i) => addDays(today(), -i));
     const all = days.flatMap((d) => state.workouts[d] ?? []);
     return { kcal: totalBurned(all), minutes: totalMinutes(all), count: all.length };
-  }, [state.workouts, day]);
+  }, [state.workouts]);
 
   const add = () => {
     const createdAt = new Date().toISOString();
@@ -75,7 +77,16 @@ export function WorkoutsScreen() {
       dispatch({
         type: 'addWorkout',
         day,
-        workout: { id: newId(), typeId: type.id, name: type.name, category: type.category, minutes: mins, intensity, kcal: preview, createdAt },
+        workout: {
+          id: newId(),
+          typeId: type.id,
+          name: type.name,
+          category: type.category,
+          minutes: mins,
+          intensity,
+          kcal: preview,
+          createdAt,
+        },
       });
       setType(null);
     }
@@ -86,14 +97,13 @@ export function WorkoutsScreen() {
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
       <Title>Тренировки</Title>
+      <DayBar compact caption="Записываю тренировки за" />
 
       <Card style={styles.summary}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.muted}>Сожжено сегодня</Text>
+          <Text style={styles.muted}>Сожжено {dayLabel}</Text>
           <Text style={styles.big}>{totalBurned(list)} ккал</Text>
-          <Text style={styles.muted}>
-            {totalMinutes(list)} мин · добавлено к норме в дневнике
-          </Text>
+          <Text style={styles.muted}>{totalMinutes(list)} мин · добавлено к норме в дневнике</Text>
         </View>
         <View style={styles.weekBox}>
           <Text style={styles.mutedSmall}>За 7 дней</Text>
@@ -143,7 +153,13 @@ export function WorkoutsScreen() {
                 <Text style={styles.label}>Длительность, мин</Text>
                 <View style={styles.wrap}>
                   {DURATION_PRESETS.map((d) => (
-                    <Chip key={d} label={String(d)} color={colors.fasting} active={mins === d} onPress={() => setMinutes(String(d))} />
+                    <Chip
+                      key={d}
+                      label={String(d)}
+                      color={colors.fasting}
+                      active={mins === d}
+                      onPress={() => setMinutes(String(d))}
+                    />
                   ))}
                   <TextInput
                     accessibilityLabel="Длительность в минутах"
@@ -156,7 +172,13 @@ export function WorkoutsScreen() {
                 <Text style={styles.label}>Интенсивность</Text>
                 <View style={styles.wrap}>
                   {INTENSITIES.map((i) => (
-                    <Chip key={i.id} label={i.label} color={colors.fasting} active={intensity === i.id} onPress={() => setIntensity(i.id)} />
+                    <Chip
+                      key={i.id}
+                      label={i.label}
+                      color={colors.fasting}
+                      active={intensity === i.id}
+                      onPress={() => setIntensity(i.id)}
+                    />
                   ))}
                 </View>
                 <View style={styles.previewBox}>
@@ -203,7 +225,7 @@ export function WorkoutsScreen() {
       </Card>
 
       <Card>
-        <SectionLabel>Сегодня</SectionLabel>
+        <SectionLabel>{isToday ? 'Сегодня' : humanDay(day)}</SectionLabel>
         {list.length === 0 && <Empty text="Тренировок пока нет — выберите вид выше" />}
         {list.map((w) => (
           <View key={w.id} style={styles.listRow}>
@@ -212,7 +234,9 @@ export function WorkoutsScreen() {
               <Text style={styles.mutedSmall}>
                 {w.typeId === 'custom' ? 'Своя' : CATEGORY_LABEL[w.category]}
                 {w.minutes ? ` · ${w.minutes} мин` : ''}
-                {w.typeId !== 'custom' ? ` · ${INTENSITIES.find((i) => i.id === w.intensity)?.label.toLowerCase()}` : ''}
+                {w.typeId !== 'custom'
+                  ? ` · ${INTENSITIES.find((i) => i.id === w.intensity)?.label.toLowerCase()}`
+                  : ''}
               </Text>
             </View>
             <Text style={styles.kcal}>−{w.kcal}</Text>

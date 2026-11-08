@@ -37,9 +37,21 @@ export function ProfileScreen({ onSaved, onboarding }: { onSaved?: () => void; o
   const [onGlp1, setOnGlp1] = useState(p?.onGlp1 ?? false);
 
   const draft: UserProfile | null = useMemo(() => {
-    const a = num(age), h = num(height), w = num(weight), t = num(target);
+    const a = num(age),
+      h = num(height),
+      w = num(weight),
+      t = num(target);
     if (!(a >= 14 && a <= 100 && h >= 120 && h <= 230 && w >= 30 && w <= 300)) return null;
-    return { sex, age: a, heightCm: h, weightKg: w, targetWeightKg: t >= 30 && t <= 300 ? t : undefined, activity, goal, onGlp1 };
+    return {
+      sex,
+      age: a,
+      heightCm: h,
+      weightKg: w,
+      targetWeightKg: t >= 30 && t <= 300 ? t : undefined,
+      activity,
+      goal,
+      onGlp1,
+    };
   }, [sex, age, height, weight, target, activity, goal, onGlp1]);
 
   const targets = draft ? calcDailyTargets(draft) : null;
@@ -48,9 +60,7 @@ export function ProfileScreen({ onSaved, onboarding }: { onSaved?: () => void; o
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
       <Title>{onboarding ? 'Добро пожаловать 👋' : 'Профиль и цели'}</Title>
-      {onboarding && (
-        <Text style={styles.lead}>Расскажите о себе — рассчитаем вашу норму калорий, белка и воды.</Text>
-      )}
+      {onboarding && <Text style={styles.lead}>Расскажите о себе — рассчитаем вашу норму калорий, белка и воды.</Text>}
 
       <Card>
         <SectionLabel>Цель</SectionLabel>
@@ -67,11 +77,23 @@ export function ProfileScreen({ onSaved, onboarding }: { onSaved?: () => void; o
         </View>
         <View style={styles.row}>
           <Field label="Возраст" keyboardType="number-pad" value={age} onChangeText={setAge} placeholder="30" />
-          <Field label="Рост, см" keyboardType="decimal-pad" value={height} onChangeText={setHeight} placeholder="170" />
+          <Field
+            label="Рост, см"
+            keyboardType="decimal-pad"
+            value={height}
+            onChangeText={setHeight}
+            placeholder="170"
+          />
         </View>
         <View style={styles.row}>
           <Field label="Вес, кг" keyboardType="decimal-pad" value={weight} onChangeText={setWeight} placeholder="70" />
-          <Field label="Желаемый вес" keyboardType="decimal-pad" value={target} onChangeText={setTarget} placeholder="—" />
+          <Field
+            label="Желаемый вес"
+            keyboardType="decimal-pad"
+            value={target}
+            onChangeText={setTarget}
+            placeholder="—"
+          />
         </View>
         <SectionLabel>Активность</SectionLabel>
         <Text style={[styles.muted, { marginBottom: space(2) }]}>
@@ -99,7 +121,8 @@ export function ProfileScreen({ onSaved, onboarding }: { onSaved?: () => void; o
             Белки {targets.protein} г · Жиры {targets.fat} г · Углеводы {targets.carbs} г
           </Text>
           <Text style={styles.muted}>
-            Вода {(targets.waterMl / 1000).toFixed(2)} л · {targets.steps.toLocaleString('ru-RU')} шагов · клетчатка {targets.fiber} г
+            Вода {(targets.waterMl / 1000).toFixed(2)} л · {targets.steps.toLocaleString('ru-RU')} шагов · клетчатка{' '}
+            {targets.fiber} г
           </Text>
           <Text style={[styles.muted, { marginTop: 6 }]}>
             Базовый обмен {targets.bmr} ккал, расход {targets.tdee} ккал

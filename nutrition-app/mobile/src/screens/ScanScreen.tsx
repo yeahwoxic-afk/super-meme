@@ -12,7 +12,8 @@ import { api } from '../api';
 import { inClaude } from '../runtime';
 import { Button, Card, Chip, Empty, SectionLabel, Title } from '../components/ui';
 import { startDictation, speechAvailable } from '../speech';
-import { newId, today, useStore } from '../store';
+import { DayBar, useDay } from '../day';
+import { newId, useStore } from '../store';
 import { colors, radius, space } from '../theme';
 import { MEALS } from './DiaryScreen';
 
@@ -186,9 +187,7 @@ function VoiceMode({ onResult }: { onResult: OnResult }) {
 
   return (
     <Card>
-      <Text style={styles.help}>
-        Скажите, что съели, например: «Овсянка на молоке, банан и капучино без сахара».
-      </Text>
+      <Text style={styles.help}>Скажите, что съели, например: «Овсянка на молоке, банан и капучино без сахара».</Text>
       {available ? (
         <Button
           label={listening ? '■ Остановить' : '🎙️ Начать диктовку'}
@@ -325,8 +324,9 @@ function TextMode({ onResult }: { onResult: OnResult }) {
 
 function Review({ draft, onCancel, onSaved }: { draft: Draft; onCancel: () => void; onSaved: () => void }) {
   const { dispatch } = useStore();
+  const { day, isToday } = useDay();
   const [items, setItems] = useState<FoodItem[]>(draft.result.items);
-  const [meal, setMeal] = useState<MealType>(mealForNow());
+  const [meal, setMeal] = useState<MealType>(isToday ? mealForNow() : 'dinner');
   const totals = sumMacros(items);
 
   const setGrams = (i: number, s: string) => {
@@ -339,7 +339,7 @@ function Review({ draft, onCancel, onSaved }: { draft: Draft; onCancel: () => vo
     const now = new Date().toISOString();
     dispatch({
       type: 'addEntries',
-      day: today(),
+      day,
       entries: items
         .filter((i) => i.grams > 0)
         .map((i) => ({ ...i, id: newId(), meal, source: draft.source, createdAt: now })),
@@ -350,6 +350,7 @@ function Review({ draft, onCancel, onSaved }: { draft: Draft; onCancel: () => vo
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
       <Title>Проверьте результат</Title>
+      <DayBar compact caption="Добавлю в дневник за" />
       {draft.preview && <Image source={{ uri: draft.preview }} style={styles.preview} />}
       {draft.result.note ? <Text style={[styles.help, { marginBottom: space(3) }]}>💡 {draft.result.note}</Text> : null}
 

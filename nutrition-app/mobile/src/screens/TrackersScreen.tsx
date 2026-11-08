@@ -17,6 +17,7 @@ import {
 import { calcDailyTargets } from '../../../shared/goals';
 import { stepsKcal } from '../../../shared/workouts';
 import { Button, Card, Chip, ProgressBar, Ring, SectionLabel, Title } from '../components/ui';
+import { DayBar, useDay } from '../day';
 import { newId, today, useStore } from '../store';
 import { colors, radius, space } from '../theme';
 
@@ -24,6 +25,7 @@ export function TrackersScreen() {
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
       <Title>Привычки</Title>
+      <DayBar compact caption="Вода, шаги и вес за" />
       <WaterCard />
       <StepsCard />
       <FastingCard />
@@ -41,7 +43,7 @@ const fmtDate = (d: Date) => d.toLocaleDateString('ru-RU', { day: 'numeric', mon
 function WaterCard() {
   const { state, dispatch } = useStore();
   const t = calcDailyTargets(state.profile!);
-  const day = today();
+  const { day } = useDay();
   const ml = state.waterMl[day] ?? 0;
   const glasses = Math.round(ml / 250);
   return (
@@ -60,9 +62,20 @@ function WaterCard() {
       </View>
       <View style={[styles.row, { marginTop: space(3) }]}>
         {NUTRITION_CONFIG.waterQuickAdd.map((v) => (
-          <Button key={v} label={`+${v}`} color={colors.water} style={{ flex: 1 }} onPress={() => dispatch({ type: 'addWater', day, ml: v })} />
+          <Button
+            key={v}
+            label={`+${v}`}
+            color={colors.water}
+            style={{ flex: 1 }}
+            onPress={() => dispatch({ type: 'addWater', day, ml: v })}
+          />
         ))}
-        <Button label="−250" variant="secondary" color={colors.water} onPress={() => dispatch({ type: 'addWater', day, ml: -250 })} />
+        <Button
+          label="−250"
+          variant="secondary"
+          color={colors.water}
+          onPress={() => dispatch({ type: 'addWater', day, ml: -250 })}
+        />
       </View>
     </Card>
   );
@@ -73,7 +86,9 @@ function WaterCard() {
 function StepsCard() {
   const { state, dispatch } = useStore();
   const t = calcDailyTargets(state.profile!);
-  const day = today();
+  const { day } = useDay();
+  // The phone's step sensor always reports the real current day.
+  const sensorDay = today();
   const [fromSensor, setFromSensor] = useState(false);
   const [input, setInput] = useState('');
   const steps = state.manualSteps[day] ?? 0;
@@ -86,19 +101,19 @@ function StepsCard() {
       const perm = await Pedometer.requestPermissionsAsync().catch(() => null);
       if (!perm?.granted || cancelled) return;
       // Steps go into the day's log so the diary can count them as burned calories.
-      let base = state.manualSteps[day] ?? 0;
+      let base = state.manualSteps[sensorDay] ?? 0;
       if (Platform.OS === 'ios') {
         // iOS keeps a history: read today's total directly (keep a higher number typed from a watch).
-        const r = await Pedometer.getStepCountAsync(startOfDay(day), new Date()).catch(() => null);
+        const r = await Pedometer.getStepCountAsync(startOfDay(sensorDay), new Date()).catch(() => null);
         if (r && !cancelled) {
           base = Math.max(base, r.steps);
-          dispatch({ type: 'setSteps', day, steps: base });
+          dispatch({ type: 'setSteps', day: sensorDay, steps: base });
           setFromSensor(true);
         }
       }
       // Live updates while the app is open (Android has no history API, so this is all it gets).
       sub = Pedometer.watchStepCount(({ steps: live }) => {
-        dispatch({ type: 'setSteps', day, steps: base + live });
+        dispatch({ type: 'setSteps', day: sensorDay, steps: base + live });
         setFromSensor(true);
       });
     })();
@@ -107,7 +122,7 @@ function StepsCard() {
       sub?.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day]);
+  }, [sensorDay]);
 
   const kcal = stepsKcal(steps, state.profile!.weightKg);
   const typed = Number(input);
@@ -115,7 +130,13 @@ function StepsCard() {
   return (
     <Card>
       <SectionLabel>👟 Шаги</SectionLabel>
-      <ProgressBar label={fromSensor ? 'С датчика телефона' : 'Сегодня'} value={steps} target={t.steps} unit="шагов" color={colors.walk} />
+      <ProgressBar
+        label={fromSensor && day === sensorDay ? 'С датчика телефона' : 'Шаги за день'}
+        value={steps}
+        target={t.steps}
+        unit="шагов"
+        color={colors.walk}
+      />
       <Text style={[styles.bold, { marginTop: space(2), color: colors.walk }]}>+{kcal} ккал к норме за ходьбу</Text>
       <View style={[styles.row, { marginTop: space(3), flexWrap: 'wrap' }]}>
         {[1000, 2000, 5000].map((v) => (
@@ -149,7 +170,8 @@ function StepsCard() {
         />
       </View>
       <Text style={styles.mutedSmall}>
-        Считается обычная ходьба (~100 шагов в минуту). Отдельную прогулку не добавляйте ещё и в «Спорт», чтобы не учесть её дважды.
+        Считается обычная ходьба (~100 шагов в минуту). Отдельную прогулку не добавляйте ещё и в «Спорт», чтобы не
+        учесть её дважды.
       </Text>
     </Card>
   );
@@ -187,12 +209,19 @@ function FastingCard() {
       </View>
       {status ? (
         <View style={styles.rowCenter}>
-          <Ring size={130} stroke={12} progress={status.progress} color={status.phase === 'completed' ? colors.primary : colors.fasting}>
+          <Ring
+            size={130}
+            stroke={12}
+            progress={status.progress}
+            color={status.phase === 'completed' ? colors.primary : colors.fasting}
+          >
             <Text style={styles.timer}>{formatDuration(status.elapsedMs)}</Text>
             <Text style={styles.mutedSmall}>{Math.round(status.progress * 100)} %</Text>
           </Ring>
           <View style={{ flex: 1 }}>
-            <Text style={styles.bold}>{status.phase === 'completed' ? 'Цель достигнута! 🎉' : `Осталось ${formatDuration(status.remainingMs)}`}</Text>
+            <Text style={styles.bold}>
+              {status.phase === 'completed' ? 'Цель достигнута! 🎉' : `Осталось ${formatDuration(status.remainingMs)}`}
+            </Text>
             <Text style={styles.muted}>Стадия: {fastingStage(status.elapsedMs)}</Text>
             <Text style={styles.muted}>Окно питания с {fmtTime(status.goalEndsAt)}</Text>
           </View>
@@ -200,7 +229,9 @@ function FastingCard() {
       ) : (
         <Text style={styles.muted}>
           {protocol.fastHours} ч голодания, {protocol.eatHours} ч окно питания.
-          {history[0] ? ` Последний пост: ${formatDuration(new Date(history[0].endedAt).getTime() - new Date(history[0].startedAt).getTime()).slice(0, 5)} ч.` : ''}
+          {history[0]
+            ? ` Последний пост: ${formatDuration(new Date(history[0].endedAt).getTime() - new Date(history[0].startedAt).getTime()).slice(0, 5)} ч.`
+            : ''}
         </Text>
       )}
       <Button
@@ -217,6 +248,7 @@ function FastingCard() {
 
 function WeightCard() {
   const { state, dispatch } = useStore();
+  const { day } = useDay();
   const [input, setInput] = useState('');
   const recent = state.weights.slice(-7).reverse();
   const first = state.weights[0];
@@ -251,7 +283,7 @@ function WeightCard() {
           label="Записать"
           disabled={!(value >= 30 && value <= 300)}
           onPress={() => {
-            dispatch({ type: 'logWeight', day: today(), kg: Math.round(value * 10) / 10 });
+            dispatch({ type: 'logWeight', day, kg: Math.round(value * 10) / 10 });
             setInput('');
           }}
         />
@@ -282,7 +314,9 @@ function Glp1Card() {
     return (
       <Card>
         <SectionLabel>💉 Препараты GLP-1</SectionLabel>
-        <Text style={styles.muted}>Включите «Принимаю GLP-1» в профиле, чтобы вести журнал инъекций и получать норму белка с учётом препарата.</Text>
+        <Text style={styles.muted}>
+          Включите «Принимаю GLP-1» в профиле, чтобы вести журнал инъекций и получать норму белка с учётом препарата.
+        </Text>
       </Card>
     );
   }
@@ -316,7 +350,11 @@ function Glp1Card() {
           {due && (
             <View style={[styles.dueBox, left! <= 0 && { backgroundColor: '#FCE9E8' }]}>
               <Text style={styles.bold}>
-                {left! < 0 ? `Доза просрочена на ${-left!} дн.` : left === 0 ? 'Доза сегодня' : `Следующая доза через ${left} дн.`}
+                {left! < 0
+                  ? `Доза просрочена на ${-left!} дн.`
+                  : left === 0
+                    ? 'Доза сегодня'
+                    : `Следующая доза через ${left} дн.`}
               </Text>
               <Text style={styles.muted}>{fmtDate(due)}</Text>
             </View>
@@ -325,7 +363,13 @@ function Glp1Card() {
           <Text style={[styles.label, { marginTop: space(3) }]}>Доза, мг</Text>
           <View style={styles.wrap}>
             {med.doses.map((d) => (
-              <Chip key={d} label={String(d).replace('.', ',')} color={colors.glp1} active={doseMg === d} onPress={() => setDoseMg(d)} />
+              <Chip
+                key={d}
+                label={String(d).replace('.', ',')}
+                color={colors.glp1}
+                active={doseMg === d}
+                onPress={() => setDoseMg(d)}
+              />
             ))}
           </View>
 

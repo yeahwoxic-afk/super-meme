@@ -1,13 +1,13 @@
-/** Today's food diary: calorie ring, macros, meals. */
+/** Food diary for the selected day (see day.tsx): calorie ring, macros, meals. */
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { addDays, humanDay } from '../../../shared/date';
 import { calcDailyTargets } from '../../../shared/goals';
 import { sumMacros } from '../../../shared/nutrition';
 import type { FoodEntry, MealType } from '../../../shared/types';
 import { stepsKcal, totalBurned, totalMinutes } from '../../../shared/workouts';
 import { Button, Card, Empty, ProgressBar, SectionLabel, SegmentRing } from '../components/ui';
-import { today, useStore } from '../store';
+import { DayBar, useDay } from '../day';
+import { useStore } from '../store';
 import { colors, space } from '../theme';
 
 export const MEALS: { id: MealType; label: string; icon: string }[] = [
@@ -35,7 +35,7 @@ export function DiaryScreen({
   onSteps: () => void;
 }) {
   const { state, dispatch } = useStore();
-  const [day, setDay] = useState(today());
+  const { day } = useDay();
   const targets = calcDailyTargets(state.profile!);
   const entries = state.entries[day] ?? [];
   const eaten = sumMacros(entries);
@@ -46,7 +46,6 @@ export function DiaryScreen({
   // Calories burned in workouts and by walking are added to the day's budget.
   const budget = targets.calories + burned + walked;
   const left = budget - eaten.calories;
-  const isToday = day === today();
 
   // Deleted entry kept for a few seconds so an accidental tap can be undone.
   const [undo, setUndo] = useState<{ day: string; entry: FoodEntry; index: number } | null>(null);
@@ -75,20 +74,7 @@ export function DiaryScreen({
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={[styles.scroll, undo && { paddingBottom: space(24) }]}>
-        <View style={styles.dayRow}>
-          <Pressable accessibilityLabel="Предыдущий день" onPress={() => setDay(addDays(day, -1))} hitSlop={12}>
-            <Text style={styles.arrow}>‹</Text>
-          </Pressable>
-          <Text style={styles.day}>{humanDay(day)}</Text>
-          <Pressable
-            accessibilityLabel="Следующий день"
-            disabled={isToday}
-            onPress={() => setDay(addDays(day, 1))}
-            hitSlop={12}
-          >
-            <Text style={[styles.arrow, isToday && { opacity: 0.2 }]}>›</Text>
-          </Pressable>
-        </View>
+        <DayBar />
 
         <Card style={styles.summary}>
           <SegmentRing
@@ -125,7 +111,7 @@ export function DiaryScreen({
           <Card style={styles.workoutCard}>
             <Text style={styles.mealTitle}>🏋️ Тренировки</Text>
             <Text style={[styles.mealKcal, burned > 0 && { color: colors.fasting }]}>
-              {burned > 0 ? `+${burned} ккал · ${totalMinutes(workouts)} мин` : isToday ? 'Добавить ›' : '—'}
+              {burned > 0 ? `+${burned} ккал · ${totalMinutes(workouts)} мин` : 'Добавить ›'}
             </Text>
           </Card>
         </Pressable>
@@ -134,11 +120,7 @@ export function DiaryScreen({
           <Card style={styles.workoutCard}>
             <Text style={styles.mealTitle}>🚶 Ходьба</Text>
             <Text style={[styles.mealKcal, walked > 0 && { color: colors.walk }]}>
-              {walked > 0
-                ? `+${walked} ккал · ${steps.toLocaleString('ru-RU')} шагов`
-                : isToday
-                  ? 'Внести шаги ›'
-                  : '—'}
+              {walked > 0 ? `+${walked} ккал · ${steps.toLocaleString('ru-RU')} шагов` : 'Внести шаги ›'}
             </Text>
           </Card>
         </Pressable>
@@ -186,14 +168,12 @@ export function DiaryScreen({
         {entries.length > 0 && (
           <Text style={[styles.muted, { textAlign: 'center' }]}>✕ — удалить блюдо, если вы его не съели</Text>
         )}
-        {entries.length === 0 && isToday && <Empty text="Сфотографируйте еду, надиктуйте или отсканируйте штрихкод" />}
+        {entries.length === 0 && <Empty text="Сфотографируйте еду, надиктуйте или отсканируйте штрихкод" />}
 
-        {isToday && (
-          <View style={{ marginTop: space(2) }}>
-            <SectionLabel>Добавить еду</SectionLabel>
-            <Button label="＋ Сканировать еду с ИИ" onPress={onAdd} />
-          </View>
-        )}
+        <View style={{ marginTop: space(2) }}>
+          <SectionLabel>Добавить еду</SectionLabel>
+          <Button label="＋ Сканировать еду с ИИ" onPress={onAdd} />
+        </View>
       </ScrollView>
       {undo && (
         <View style={styles.undoBar} accessibilityLiveRegion="polite">
