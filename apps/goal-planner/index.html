@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: one mobile-first column (max 760px), fixed bottom tab bar, "+" floating above it; sheets slide up from the bottom. Dark only, per spec. */
+/* Layout: one mobile-first column, fixed bottom tab bar (Месяц · Неделя · День · Финансы). Every list ends with a one-line "add" field. Dark only, per spec. */
 :root{
   --bg:#0E0E10; --card:#18181B; --raise:#232327; --line:#2E2E33;
   --fg:#F2F2F5; --mute:#9A9AA3; --acc:#5B8CFF; --on-acc:#0E0E10;
@@ -21,98 +21,104 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
-.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px calc(var(--nav-h) + 96px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3{margin:0;text-wrap:balance}
 h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
 h2{font-size:17px;font-weight:650}
-h3{font-size:15px;font-weight:600}
 .mute{color:var(--mute)}
 .small{font-size:13px}
 .row{display:flex;align-items:center;gap:10px;min-width:0}
 .between{justify-content:space-between}
 .stack{display:flex;flex-direction:column;gap:12px}
 .grow{flex:1;min-width:0}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 10px;display:flex;align-items:center;gap:10px;justify-content:space-between}
-.top .ttl{min-width:0}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.top .ttl{min-width:0;text-align:center;flex:1}
+.top .ttl h1{font-size:19px}
 .sync{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--mute);display:inline-block}
 .sync.db i{background:var(--ok)}
-.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
 .iconbtn svg{width:18px;height:18px}
-.card{background:var(--card);border-radius:var(--r);padding:14px;border:1px solid transparent}
-.card.btn{text-align:left;width:100%}
-.card.btn:hover{border-color:var(--line)}
-.section{display:flex;flex-direction:column;gap:8px;margin-top:22px}
+.card{background:var(--card);border-radius:var(--r);padding:14px}
+.section{display:flex;flex-direction:column;gap:8px;margin-top:20px}
 .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:99px;background:var(--acc)}
 .c-ok{color:var(--ok)} .c-warn{color:var(--warn)} .c-bad{color:var(--bad)}
 .bg-ok{background:var(--ok)!important} .bg-warn{background:var(--warn)!important} .bg-bad{background:var(--bad)!important}
-.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:550;display:inline-flex;gap:6px;align-items:center}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.cal .dw{font-size:11px;color:var(--mute);text-align:center;padding-bottom:2px;font-weight:600}
-.cell{background:var(--card);border-radius:10px;min-height:54px;padding:6px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid transparent;text-align:left}
-.cell.pad{background:transparent}
-.cell.today{border-color:var(--acc)}
-.cell .n{font-size:13px;font-weight:650}
-.cell .ev{width:6px;height:6px;border-radius:50%;background:var(--acc);display:inline-block}
-.cell .ok{align-self:flex-end;width:18px;height:18px;border-radius:5px;background:var(--ok);display:grid;place-items:center}
-.cell .ok::after{content:"";width:8px;height:5px;border-left:2px solid var(--on-acc);border-bottom:2px solid var(--on-acc);transform:rotate(-45deg) translate(1px,-1px)}
-.item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:12px;padding:12px}
+.chip.acc{border-color:var(--acc);color:var(--acc)}
+/* list item */
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:11px 12px;min-height:50px}
 .item.done .tt{color:var(--mute);text-decoration:line-through}
 .tk{width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);background:transparent;flex:none;display:grid;place-items:center;padding:0}
 .tk.on{background:var(--ok);border-color:var(--ok)}
 .tk.on::after{content:"";width:11px;height:6px;border-left:2.5px solid var(--on-acc);border-bottom:2.5px solid var(--on-acc);transform:rotate(-45deg) translate(1px,-1px)}
 .tk.sm{width:20px;height:20px;border-radius:6px}
 .tk.sm.on::after{width:8px;height:5px;border-width:0 0 2px 2px}
-.tbody{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;align-self:center}
+.tbody{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left}
 .tt{font-weight:550;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:var(--mute);margin-top:3px;align-items:center}
-.flag{color:var(--bad);font-weight:650}
+.meta{font-size:12px;color:var(--mute);margin-top:2px}
 .time{font-weight:650;color:var(--fg);font-size:13px;margin-right:6px}
-.warnbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
-.empty{color:var(--mute);font-size:14px;padding:16px;border:1px dashed var(--line);border-radius:12px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
-.step{background:var(--card);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.sub{display:flex;gap:10px;align-items:center;padding:6px 0 0 4px;border-top:1px solid var(--line)}
-.sub.done .tt{color:var(--mute);text-decoration:line-through}
-.chk{display:flex;gap:10px;align-items:center;background:none;border:0;padding:4px 0;text-align:left;color:var(--fg)}
-.chk.on span:last-child{color:var(--mute);text-decoration:line-through}
+/* one-line add */
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;background:transparent;border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
+.add input:focus{border-style:solid;border-color:var(--acc);outline:none}
+.add button{background:var(--acc);color:var(--on-acc);border:0;border-radius:12px;width:48px;font-size:22px;font-weight:700;flex:none}
+.empty{color:var(--mute);font-size:13px;padding:4px 2px}
+.warnbox{border:1px solid var(--warn);border-radius:12px;padding:10px 12px;font-size:13px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dw{font-size:11px;color:var(--mute);text-align:center;font-weight:600}
+.cell{background:var(--card);border-radius:10px;min-height:52px;padding:6px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid transparent;text-align:left}
+.cell.pad{background:transparent}
+.cell.today{border-color:var(--acc)}
+.cell .n{font-size:13px;font-weight:650}
+.cell .dots{display:flex;gap:3px;flex-wrap:wrap}
+.cell .dots i{width:5px;height:5px;border-radius:50%;background:var(--mute)}
+.cell .ok{align-self:flex-end;width:18px;height:18px;border-radius:5px;background:var(--ok);display:grid;place-items:center}
+.cell .ok::after{content:"";width:8px;height:5px;border-left:2px solid var(--on-acc);border-bottom:2px solid var(--on-acc);transform:rotate(-45deg) translate(1px,-1px)}
+/* week */
+.wday{background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.wday.today{box-shadow:inset 0 0 0 1px var(--acc)}
+.wday .wh{display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:4px 0 6px;text-align:left;width:100%}
+.wrow{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.wrow.done .tt{color:var(--mute);text-decoration:line-through}
+.wadd{display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
+.wadd input{flex:1;min-width:0;background:transparent;border:0;padding:6px 0;color:var(--fg)}
+.wadd input::placeholder{color:var(--mute)}
+.wadd input:focus{outline:none}
+/* nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--raise);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
-.nav .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--nav-h)}
-.nav button{background:none;border:0;padding:0 2px;min-width:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.nav .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--nav-h)}
+.nav button{background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600}
 .nav button svg{width:22px;height:22px}
 .nav button.on{color:var(--acc)}
-.fab{position:fixed;z-index:21;right:max(18px,calc(env(safe-area-inset-right,0px) + 18px));bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:18px;border:0;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;box-shadow:0 0 0 4px var(--bg)}
-.fab svg{width:26px;height:26px}
+/* sheet */
 #sheet{position:fixed;inset:0;z-index:40}
 #sheet .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);border:0;width:100%;cursor:default}
-#sheet .panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:92%;overflow:auto;background:var(--raise);border-radius:20px 20px 0 0;padding-block:8px calc(24px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));animation:up .22s ease-out}
+#sheet .panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:92%;overflow:auto;background:var(--raise);border-radius:20px 20px 0 0;padding-block:8px calc(24px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));animation:up .2s ease-out}
 @media (prefers-reduced-motion:reduce){#sheet .panel{animation:none}}
 @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 12px}
-.sheethead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.sheethead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .x{background:var(--card);border:0;width:34px;height:34px;border-radius:10px;flex:none;font-size:20px;line-height:1;color:var(--mute)}
 form.f{display:flex;flex-direction:column;gap:12px}
 .fld{display:flex;flex-direction:column;gap:5px;min-width:0}
 .fld>span{font-size:12px;color:var(--mute);font-weight:600}
-.f input,.f select,.f textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
-.f textarea{min-height:76px;resize:vertical}
+.f input,.f select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .btnp{background:var(--acc);color:var(--on-acc);border:0;border-radius:12px;padding:12px 16px;font-weight:700}
-.btn2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:600}
+.btn2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:600}
 .btn2.danger{color:var(--bad)}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow>*{flex:1}
 .tabs{display:flex;gap:6px;background:var(--card);padding:4px;border-radius:12px;margin-bottom:14px}
-.tabs button{flex:1;border:0;background:none;border-radius:9px;padding:8px 10px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.tabs button{flex:1;border:0;background:none;border-radius:9px;padding:9px 10px;font-size:14px;font-weight:600;color:var(--mute)}
 .tabs button.on{background:var(--raise);color:var(--fg)}
 .tabs.money button.on.inc{color:var(--ok)}
 .tabs.money button.on.exp{color:var(--bad)}
 .hint{font-size:12px;color:var(--mute)}
-.evt{display:flex;gap:12px;align-items:center}
-.evt .when{width:54px;flex:none;text-align:center;background:var(--raise);border-radius:10px;padding:6px 0}
-.evt .when b{display:block;font-size:20px;font-weight:800;line-height:1.1}
-.evt .when span{font-size:11px;color:var(--mute)}
 .hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center}
 .money3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .money3 .card{padding:12px}
@@ -120,18 +126,12 @@ form.f{display:flex;flex-direction:column;gap:12px}
 .op{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;width:100%;border:0;text-align:left}
 .op .amt{font-weight:750;white-space:nowrap}
 .daylbl{font-size:12px;color:var(--mute);font-weight:600;margin-top:6px}
-.pray{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px}
-.pray.next{box-shadow:inset 0 0 0 1px var(--acc)}
-.pray .pt{font-size:18px;font-weight:750;min-width:58px}
-.pray.done .pn{color:var(--mute);text-decoration:line-through}
-.linkbtn{background:none;border:0;padding:0;color:var(--acc);font-size:13px;font-weight:600}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;max-width:calc(100% - 32px)}
 .toast button{background:none;border:0;color:var(--acc);font-weight:750;margin-left:12px;padding:0}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 90px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;max-width:calc(100% - 32px)}
-@media (max-width:420px){.cell{min-height:50px;padding:5px}.money3 b{font-size:16px}}
+@media (max-width:420px){.cell{min-height:48px;padding:5px}.money3 b{font-size:16px}}
 </style>
 
 <div id="app"></div>
-<button class="fab" data-a="add" aria-label="Добавить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav class="nav"><div class="in" id="nav"></div></nav>
 <div id="sheet" hidden><button class="scrim" data-a="close" aria-label="Закрыть"></button><div class="panel" role="dialog" aria-modal="true" id="panel"></div></div>
 <div id="toast" class="toast" hidden></div>
@@ -160,63 +160,38 @@ const monthBounds=ym=>{const[y,m]=ym.split('-').map(Number);return [`${y}-${pad(
 const ymTitle=ym=>{const[y,m]=ym.split('-').map(Number);return MN[m-1]+' '+y};
 const ymShift=(ym,n)=>{const[y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const dayList=(a,b)=>{const r=[];for(let d=a;d<=b;d=addDays(d,1))r.push(d);return r};
-const SPHERE_COLORS=['#64A8FF','#BF7AF0','#FF9F5A','#4FD1C5','#E58FB5','#A3B1FF','#D4C17A'];
+const monday=d=>addDays(d,-dow(d));
+const dayName=d=>d===TODAY?'Сегодня':d===addDays(TODAY,1)?'Завтра':d===addDays(TODAY,-1)?'Вчера':DWF[dow(d)];
 const EXP_CATS=['Обязательные','Депозит','Благое','Гулянки','Агентство','Еда','Транспорт','Жильё','Связь и подписки','Здоровье','Одежда','Остальное'];
 const OTHER='Остальное';
 const INC_CATS=['Клиенты','Зарплата','Подработка','Возврат долга','Остальное'];
-const PRAYERS=[['fajr','Фаджр','утренний'],['dhuhr','Зухр','обеденный'],['asr','Аср','послеобеденный'],['maghrib','Магриб','вечерний'],['isha','Иша','ночной']];
-/* [город, широта, долгота, часовой пояс UTC+] */
-const CITIES=[['Алматы',43.2389,76.8897,5],['Астана',51.1694,71.4491,5],['Шымкент',42.3417,69.5901,5],['Караганда',49.8047,73.1094,5],['Актобе',50.2839,57.167,5],['Тараз',42.9,71.3667,5],['Павлодар',52.2873,76.9674,5],['Усть-Каменогорск',49.9483,82.6279,5],['Семей',50.4111,80.2275,5],['Атырау',47.1164,51.8833,5],['Актау',43.6481,51.1722,5],['Кызылорда',44.8488,65.4823,5],['Костанай',53.2198,63.6354,5],['Уральск',51.2333,51.3667,5],['Петропавловск',54.8667,69.15,5],['Кокшетау',53.2833,69.3833,5],['Талдыкорган',45.0156,78.3739,5],['Туркестан',43.2973,68.2517,5],['Ташкент',41.2995,69.2401,5],['Бишкек',42.8746,74.5698,6],['Москва',55.7558,37.6173,3],['Казань',55.7963,49.1088,3],['Стамбул',41.0082,28.9784,3]];
-/* adj — поправки в минутах, как в официальном расписании ДУМК */
-const METHODS={kz:{name:'ДУМ Казахстана (Фаджр 15°, Иша 15°)',fajr:15,isha:15,adj:{sunrise:-3,dhuhr:3,asr:2,maghrib:2}},mwl:{name:'Всемирная исламская лига (18°, 17°)',fajr:18,isha:17,adj:{dhuhr:1}}};
-function namazCfg(){
-  const n=S.namaz;
-  const c=n.city==='custom'?[n.city,+n.lat,+n.lng,+n.tz]:(CITIES.find(x=>x[0]===n.city)||CITIES[0]);
-  const m=METHODS[n.method]||METHODS.kz;
-  return {lat:c[1],lng:c[2],tz:c[3],fajr:m.fajr,isha:m.isha,adj:m.adj||{},asrF:n.asr==='shafii'?1:2,label:(n.city==='custom'?'Свои координаты':c[0])};
+/** «14:00 Созвон» или «Созвон 14:00» → время отдельно. */
+function parseTitle(str){
+  let t=str.trim(),time='';
+  let h,mm,rest;
+  const m1=t.match(/^(\d{1,2})[:.](\d{2})\s+(.+)$/),m2=t.match(/^(.+?)\s+(?:в\s+)?(\d{1,2}):(\d{2})$/);
+  if(m1)[h,mm,rest]=[m1[1],m1[2],m1[3]];else if(m2)[h,mm,rest]=[m2[2],m2[3],m2[1]];
+  if(rest&&+h<24&&+mm<60){time=pad(+h)+':'+mm;t=rest}
+  return {title:t,time};
 }
-/** Астрономический расчёт времени намаза (положение солнца на местный полдень). Возвращает часы местного времени. */
-function prayerTimes(ds,c){
-  const rad=Math.PI/180,[y,m,d]=ds.split('-').map(Number);
-  const jd=Date.UTC(y,m-1,d)/864e5+2440587.5+(12-c.tz)/24-c.lng/360;
-  const D=jd-2451545,g=(357.529+0.98560028*D)*rad,q=280.459+0.98564736*D;
-  const L=(q+1.915*Math.sin(g)+0.02*Math.sin(2*g))*rad,e=(23.439-0.00000036*D)*rad;
-  const fix=h=>((h%24)+24)%24;
-  const ra=fix(Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/rad/15);
-  const decl=Math.asin(Math.sin(e)*Math.sin(L));
-  let eqt=fix(q/15)-ra;if(eqt>12)eqt-=24;if(eqt<-12)eqt+=24;
-  const noon=12+c.tz-c.lng/15-eqt,lat=c.lat*rad;
-  const T=a=>{const v=(-Math.sin(a*rad)-Math.sin(decl)*Math.sin(lat))/(Math.cos(decl)*Math.cos(lat));return Math.abs(v)>1?NaN:Math.acos(v)/rad/15};
-  const asrA=-Math.atan(1/(c.asrF+Math.tan(Math.abs(lat-decl))))/rad;
-  const r={fajr:noon-T(c.fajr),sunrise:noon-T(0.833),dhuhr:noon,asr:noon+T(asrA),maghrib:noon+T(0.833),isha:noon+T(c.isha)};
-  for(const k in c.adj)r[k]+=c.adj[k]/60;
-  return r;
-}
-const hm=h=>{if(isNaN(h))return '—';let m=Math.round(h*60);m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
 
 /* ===================== state & storage ===================== */
-function emptyState(){
-  const [start,end]=monthBounds(TODAY.slice(0,7));
-  return {v:3,month:{start,end,focus:''},
-    spheres:['Работа','Клиенты','Финансы','Здоровье','Личное'].map((name,i)=>({id:uid(),name,color:SPHERE_COLORS[i]})),
-    goals:[],keyTasks:[],subtasks:[],events:[],finance:{currency:'₸',entries:[],plans:{}},
-    daily:[],dailyLog:{},namaz:{on:true,city:'Алматы',method:'kz',asr:'hanafi'}};
-}
-/** Пример из первой версии заменяется пустым планом; старые сохранения приводятся к простым галочкам. */
+const emptyState=()=>({v:4,goals:{},tasks:[],daily:[],dailyLog:{},finance:{currency:'₸',entries:[],plans:{}}});
+/** Приводит любое прежнее сохранение к простой модели v4: цели по месяцам, задачи по датам, ежедневные, финансы. */
 function normalize(x){
-  if(!x||!x.month||x.demo)return emptyState();
-  x.v=3;
-  x.finance=x.finance||{currency:'₸',entries:[],plans:{}};
-  x.finance.plans=x.finance.plans||{};
-  for(const k of ['spheres','goals','keyTasks','subtasks','events'])x[k]=x[k]||[];
-  x.goals=x.goals.filter(g=>g.status!=='cancelled');x.goals.forEach(g=>{g.done=g.done??(g.status==='done')});
-  x.keyTasks=x.keyTasks.filter(k=>k.status!=='cancelled');x.keyTasks.forEach(k=>{k.done=k.done??(k.status==='done')});
-  x.subtasks=x.subtasks.filter(s=>s.status!=='cancelled'&&s.date);x.subtasks.forEach(s=>{s.done=s.done??(s.status==='done')});
-  x.daily=x.daily||[];x.dailyLog=x.dailyLog||{};
-  x.namaz=x.namaz||{on:true,city:'Алматы',method:'kz',asr:'hanafi'};
-  const cut=addDays(TODAY,-120);for(const k of Object.keys(x.dailyLog))if(k<cut)delete x.dailyLog[k];
-  delete x.archive;delete x.settings;
-  return x;
+  if(!x||x.demo)return emptyState();
+  if(x.v===4){x.goals=x.goals||{};x.tasks=x.tasks||[];x.daily=x.daily||[];x.dailyLog=x.dailyLog||{};x.finance=x.finance||{currency:'₸',entries:[],plans:{}};x.finance.plans=x.finance.plans||{};return x}
+  const N=emptyState();
+  if(x.finance){N.finance=x.finance;N.finance.plans=N.finance.plans||{}}
+  const ym=(x.month&&x.month.start||TODAY).slice(0,7);
+  const keyGoal={};(x.keyTasks||[]).forEach(k=>keyGoal[k.id]=k.goalId);
+  N.goals[ym]=(x.goals||[]).filter(g=>g.status!=='cancelled').map(g=>({id:g.id,title:g.title,done:!!(g.done??g.status==='done')}));
+  N.tasks=(x.subtasks||[]).filter(s=>s.date&&s.status!=='cancelled').map(s=>({id:s.id,title:s.title,date:s.date,time:s.time||'',done:!!(s.done??s.status==='done'),goalId:keyGoal[s.keyTaskId]||''}));
+  (x.keyTasks||[]).filter(k=>k.status!=='cancelled'&&!(x.subtasks||[]).some(s=>s.keyTaskId===k.id)).forEach(k=>N.tasks.push({id:k.id,title:k.title,date:k.due||(x.month&&x.month.start)||TODAY,time:'',done:!!(k.done??k.status==='done'),goalId:k.goalId}));
+  (x.events||[]).forEach(e=>N.tasks.push({id:e.id,title:e.title,date:e.date,time:e.time||'',done:false,goalId:e.goalId||''}));
+  N.daily=(x.daily||[]).map(d=>({id:d.id,title:d.title,time:d.time||'',from:d.from||TODAY}));
+  for(const [k,v] of Object.entries(x.dailyLog||{})){const a=v.filter(z=>z.startsWith('d:'));if(a.length)N.dailyLog[k]=a}
+  return N;
 }
 const LS_KEY='goal-planner-v1';
 let S=null;
@@ -224,7 +199,7 @@ try{const raw=localStorage.getItem(LS_KEY);if(raw)S=JSON.parse(raw)}catch(e){}
 S=normalize(S);
 let store={kind:'local',ref:null,busy:false,again:false};
 let saveTimer=null;
-function save(){clearTimeout(saveTimer);saveTimer=setTimeout(flush,500)}
+function save(){clearTimeout(saveTimer);saveTimer=setTimeout(flush,400)}
 async function flush(){
   const json=JSON.stringify(S);
   try{localStorage.setItem(LS_KEY,json)}catch(e){}
@@ -256,31 +231,27 @@ async function initStore(){
     store={kind:'db',ref,busy:false,again:false};
     if(snap.exists){
       const d=snap.data();let changed=false;
-      if(d&&typeof d.json==='string'){try{const x=JSON.parse(d.json);changed=x.v!==3;S=normalize(x)}catch(e){}}
+      if(d&&typeof d.json==='string'){try{const x=JSON.parse(d.json);changed=x.v!==4;S=normalize(x)}catch(e){}}
       setSync('db');render();renderSheet();
       if(changed)flush();
     }else{setSync('db');flush()}
   }catch(e){setSync('local')}
 }
 
-/* ===================== lookups ===================== */
-const goalById=id=>S.goals.find(g=>g.id===id);
-const keyById=id=>S.keyTasks.find(k=>k.id===id);
-const subById=id=>S.subtasks.find(s=>s.id===id);
-const sphereById=id=>S.spheres.find(s=>s.id===id)||{name:'Без сферы',color:'#9A9AA3'};
-const goalOfSub=s=>{const k=s.keyTaskId&&keyById(s.keyTaskId);return k?goalById(k.goalId):null};
-const inMonth=d=>d>=S.month.start&&d<=S.month.end;
-const monthTitle=()=>ymTitle(S.month.start.slice(0,7));
-const tasksOn=d=>S.subtasks.filter(s=>s.date===d);
-const logOf=d=>S.dailyLog[d]||[];
-const logged=(d,k)=>logOf(d).includes(k);
-function toggleLog(d,k){const a=new Set(logOf(d));a.has(k)?a.delete(k):a.add(k);if(a.size)S.dailyLog[d]=[...a];else delete S.dailyLog[d]}
+/* ===================== data helpers ===================== */
+const taskById=id=>S.tasks.find(t=>t.id===id);
+const goalsOf=ym=>S.goals[ym]||(S.goals[ym]=[]);
+const findGoal=id=>{for(const ym in S.goals){const g=S.goals[ym].find(x=>x.id===id);if(g)return g}return null};
+const tasksOn=d=>S.tasks.filter(t=>t.date===d).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
 const dailiesOn=d=>S.daily.filter(x=>!x.from||x.from<=d).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
-/** День отмечен галочкой, когда сделано всё: задачи дня, ежедневные и (если включено) 5 намазов. */
-const dayDone=d=>{
-  const items=[...tasksOn(d).map(s=>s.done),...dailiesOn(d).map(x=>logged(d,'d:'+x.id)),...(S.namaz.on?PRAYERS.map(([k])=>logged(d,'n:'+k)):[])];
-  return items.length>0&&items.every(Boolean);
-};
+const logged=(d,k)=>(S.dailyLog[d]||[]).includes(k);
+function toggleLog(d,k){const a=new Set(S.dailyLog[d]||[]);a.has(k)?a.delete(k):a.add(k);if(a.size)S.dailyLog[d]=[...a];else delete S.dailyLog[d]}
+/** Сколько всего дел на день и сколько сделано (задачи + ежедневные). */
+function dayCount(d){
+  const t=tasksOn(d),x=d>=TODAY||S.dailyLog[d]?dailiesOn(d):[];
+  return {n:t.length+x.length,d:t.filter(z=>z.done).length+x.filter(z=>logged(d,'d:'+z.id)).length};
+}
+const overdue=()=>S.tasks.filter(t=>!t.done&&t.date<TODAY&&t.date>=addDays(TODAY,-60)).sort((a,b)=>a.date.localeCompare(b.date));
 
 /* finance */
 const money=n=>{const r=Math.round((+n||0)*100)/100;return r.toLocaleString('ru-RU',{maximumFractionDigits:2})+' '+(S.finance.currency||'')};
@@ -295,164 +266,86 @@ function byCat(es,type){const m={};es.filter(e=>e.type===type).forEach(e=>{m[e.c
 function catList(type){
   const base=type==='income'?INC_CATS:EXP_CATS;
   const used=[...new Set(S.finance.entries.filter(e=>e.type===type).map(e=>e.category))];
-  return [...used,...base.filter(c=>!used.includes(c))];
+  return [...base,...used.filter(c=>!base.includes(c))];
 }
 
 /* ===================== UI state ===================== */
-const ROUTES=['month','day','goals','namaz','money'];
-const ui={route:'month',day:null,addTab:'task',finYm:TODAY.slice(0,7),moneyType:'expense'};
-function curDay(){return ui.day||(inMonth(TODAY)?TODAY:S.month.start)}
-function readHash(){const h=location.hash.slice(1);ui.route=ROUTES.includes(h)?h:'month'}
+const ROUTES=['month','week','day','money'];
+const ui={route:'day',day:TODAY,ym:TODAY.slice(0,7),moneyType:'expense',focus:null};
+function readHash(){const h=location.hash.slice(1);ui.route=ROUTES.includes(h)?h:'day'}
 function commit(msg){save();render();renderSheet();if(msg)toast(msg)}
-/** Перенос задачи. Перенос на более раннюю дату (возврат) не считается переносом и снимает один из счётчика. */
-function moveSub(s,date){
-  if(!s.date||date===s.date){s.date=date;return}
-  if(!s.done){if(date>s.date)s.moves=(s.moves||0)+1;else s.moves=Math.max(0,(s.moves||0)-1)}
-  s.prev=s.date;delete s.carriedFrom;s.date=date;
-}
 
 /* ===================== components ===================== */
 const I={
   month:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
-  day:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-  goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>',
+  week:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M9 5v15.5M15 5v15.5"/></svg>',
+  day:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
   money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>',
-  namaz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.4A7 7 0 0 1 15.5 3.5z"/></svg>',
-  daily:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.6L20 16"/><path d="M20 20v-4h-4"/></svg>',
-  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
   left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
   right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>',
 };
 const bar=(p,cls,color)=>`<div class="bar"><i class="${cls?'bg-'+cls:''}" style="width:${Math.max(0,Math.min(100,p||0))}%;${color?'background:'+color:''}"></i></div>`;
-const box=(on,act,id,label,sm)=>`<button class="tk ${sm?'sm':''} ${on?'on':''}" data-a="${act}" data-id="${id}" aria-label="${on?'Снять отметку':'Отметить'}: ${esc(label)}" aria-pressed="${on}"></button>`;
-function topbar(title,sub){
-  return `<div class="top"><div class="ttl"><h1>${title}</h1>${sub?`<div class="small mute">${sub}</div>`:''}</div>
-  <button class="iconbtn" data-a="settings" aria-label="Настройки">${I.gear}</button></div>`;
+/** Шапка экрана: ‹ заголовок › */
+function header(title,sub,act){
+  return `<div class="top"><button class="iconbtn" data-a="${act}" data-n="-1" aria-label="Назад">${I.left}</button>
+    <div class="ttl"><h1>${title}</h1>${sub?`<div class="small mute">${sub}</div>`:''}</div>
+    <button class="iconbtn" data-a="${act}" data-n="1" aria-label="Вперёд">${I.right}</button></div>`;
 }
-function taskRow(s){
-  const g=goalOfSub(s);
-  const stuck=(s.moves||0)>=3&&!s.done;
-  return `<div class="item ${s.done?'done':''}">
-    ${box(s.done,'tog',s.id,s.title)}
-    <button class="tbody" data-a="task" data-id="${s.id}">
-      <div class="tt">${s.time?`<span class="time">${s.time}</span>`:''}${esc(s.title)}</div>
-      ${g||stuck||(s.checks||[]).length?`<div class="meta">${g?`<span class="row" style="gap:5px"><span class="dot" style="background:${sphereById(g.sphereId).color}"></span>${esc(g.title)}</span>`:''}${(s.checks||[]).length?`<span>${s.checks.length} ${plural(s.checks.length,'пункт','пункта','пунктов')}</span>`:''}${stuck?'<span class="flag">Застряла</span>':''}</div>`:''}
-    </button>
+const addRow=(kind,extra,ph)=>`<form class="add" data-f="add" data-kind="${kind}" ${extra||''}><input name="t" placeholder="${ph}" autocomplete="off" enterkeyhint="done" aria-label="${ph}"><button type="submit" aria-label="Добавить">+</button></form>`;
+function taskItem(t){
+  const g=t.goalId&&findGoal(t.goalId);
+  return `<div class="item ${t.done?'done':''}">
+    <button class="tk ${t.done?'on':''}" data-a="tog" data-id="${t.id}" aria-pressed="${t.done}" aria-label="${esc(t.title)}"></button>
+    <button class="tbody" data-a="task" data-id="${t.id}"><div class="tt">${t.time?`<span class="time">${t.time}</span>`:''}${esc(t.title)}</div>${g?`<div class="meta">Цель: ${esc(g.title)}</div>`:''}</button>
   </div>`;
-}
-function goalRow(g){
-  const sp=sphereById(g.sphereId);
-  return `<div class="item ${g.done?'done':''}">
-    ${box(g.done,'goaltog',g.id,g.title)}
-    <button class="tbody" data-a="goal" data-id="${g.id}"><div class="tt">${esc(g.title)}</div><div class="meta"><span class="row" style="gap:5px"><span class="dot" style="background:${sp.color}"></span>${esc(sp.name)}</span></div></button>
-  </div>`;
-}
-function eventRow(e){
-  const g=e.goalId&&goalById(e.goalId),left=diff(TODAY,e.date);
-  const cnt=left===0?'сегодня':left===1?'завтра':left>0?`через ${left} ${plural(left,'день','дня','дней')}`:`${-left} ${plural(-left,'день','дня','дней')} назад`;
-  return `<button class="card btn evt" data-a="event" data-id="${e.id}">
-    <div class="when"><b>${pd(e.date).getDate()}</b><span>${MS[pd(e.date).getMonth()]}</span></div>
-    <div class="grow"><div class="tt">${esc(e.title)}</div><div class="meta"><span class="${left>=0&&left<=1?'c-warn':''}" style="font-weight:600">${cnt}</span>${e.time?`<span>${e.time}</span>`:''}${g?`<span>${esc(g.title)}</span>`:''}</div></div>
-  </button>`;
 }
 
 /* ===================== screens ===================== */
-function screenMonth(){
-  let cal=DW.map(d=>`<div class="dw">${d}</div>`).join('');
-  for(let i=0;i<dow(S.month.start);i++)cal+='<div class="cell pad"></div>';
-  for(const d of dayList(S.month.start,S.month.end)){
-    const ev=S.events.some(e=>e.date===d),ok=dayDone(d);
-    cal+=`<button class="cell ${d===TODAY?'today':''}" data-a="goday" data-d="${d}" aria-label="${dLong(d)}${ok?', всё выполнено':''}">
-      <div class="row between"><span class="n">${pd(d).getDate()}</span>${ev?'<span class="ev"></span>':''}</div>${ok?'<span class="ok"></span>':''}</button>`;
-  }
-  const upcoming=S.events.filter(e=>e.date>=TODAY).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  const fin=finStat(S.month.start.slice(0,7));
-  return topbar(monthTitle(),S.month.focus?'Фокус: '+esc(S.month.focus):'')+
-  (TODAY>S.month.end?`<div class="warnbox row between" style="margin-bottom:12px;border-color:var(--acc)"><span>${monthTitle()} закончился.</span><button class="btnp" data-a="newmonth">Начать ${MN[pd(TODAY).getMonth()].toLowerCase()}</button></div>`:'')+
-  `<div class="section" style="margin-top:4px"><div class="row between"><h2>Цели месяца</h2>${S.goals.length?'<button class="chip" data-a="add" data-tab="goal">+ Цель</button>':''}</div>
-     ${S.goals.length?S.goals.map(goalRow).join(''):`<div class="empty"><span>Целей пока нет. Поставьте 3–5 целей на месяц.</span><button class="btnp" data-a="add" data-tab="goal">Добавить первую цель</button></div>`}
-   </div>
-   <div class="section"><div class="row between"><h2>Календарь</h2><span class="small mute">галочка — всё за день сделано</span></div><div class="cal">${cal}</div></div>
-   <div class="section"><div class="row between"><h2>Ключевые события</h2><button class="chip" data-a="add" data-tab="event">+ Событие</button></div>
-     ${upcoming.length?upcoming.map(eventRow).join(''):'<div class="empty">Запуски, встречи, дедлайны и оплаты появятся здесь.</div>'}
-   </div>
-   <div class="section"><div class="row between"><h2>Финансы месяца</h2><button class="chip" data-a="nav" data-r="money">Открыть</button></div>
-     <div class="money3"><div class="card"><span class="small mute">Доход</span><b class="c-ok">${money(fin.inc)}</b></div><div class="card"><span class="small mute">Расход</span><b class="c-bad">${money(fin.exp)}</b></div><div class="card"><span class="small mute">Остаток</span><b>${money(fin.bal)}</b></div></div>
-   </div>`;
-}
 function screenDay(){
-  const d=curDay();
-  const ts=tasksOn(d).sort((x,y)=>(x.time||'99').localeCompare(y.time||'99'));
-  const evs=S.events.filter(e=>e.date===d);
-  const label=d===TODAY?'Сегодня':d===addDays(TODAY,1)?'Завтра':d===addDays(TODAY,-1)?'Вчера':DWF[dow(d)];
-  const left=ts.filter(s=>!s.done).length;
-  const back={};ts.filter(s=>s.carriedFrom&&!s.done).forEach(s=>{(back[s.carriedFrom]=back[s.carriedFrom]||[]).push(s)});
-  const backHtml=Object.entries(back).map(([from,xs])=>`<div class="warnbox row between" style="margin-top:12px;border-color:var(--acc)"><span>${xs.length} ${plural(xs.length,'задача перенесена','задачи перенесены','задач перенесено')} с ${dShort(from)}</span><button class="btn2" data-a="carryback" data-d="${d}" data-from="${from}">Вернуть на ${dShort(from)}</button></div>`).join('');
-  return topbar(label,`${DWF[dow(d)]}, ${dLong(d)}`)+
-  `<div class="row between"><button class="iconbtn" data-a="dy" data-n="-1" aria-label="Предыдущий день">${I.left}</button><button class="chip" data-a="add" data-tab="task" data-d="${d}">+ Задача</button><button class="iconbtn" data-a="dy" data-n="1" aria-label="Следующий день">${I.right}</button></div>
-   ${backHtml}
-   ${evs.length?`<div class="section"><h2>События дня</h2>${evs.map(eventRow).join('')}</div>`:''}
-   ${dailyBlock(d)}
-   <div class="section"><h2>Задачи</h2>${ts.length?ts.map(taskRow).join(''):'<div class="empty">На этот день задач нет.</div>'}</div>
-   ${left&&d<=TODAY?`<div class="section"><button class="btn2" data-a="carry" data-d="${d}">Перенести невыполненное на завтра (${left})</button></div>`:''}`;
-}
-function namazBlock(d){
-  const c=namazCfg(),t=prayerTimes(d,c);
-  let next=null;
-  if(d===TODAY){const now=new Date(),h=now.getHours()+now.getMinutes()/60;next=(PRAYERS.find(([k])=>t[k]>h&&!logged(d,'n:'+k))||[])[0]}
-  return `<div class="section">
-    ${PRAYERS.map(([k,name,sub])=>{const on=logged(d,'n:'+k);return `<div class="pray ${on?'done':''} ${next===k?'next':''}">
-      <button class="tk ${on?'on':''}" data-a="ntog" data-d="${d}" data-p="${k}" aria-pressed="${on}" aria-label="${name}: ${on?'снять отметку':'прочитан'}"></button>
-      <span class="pt">${hm(t[k])}</span>
-      <div class="grow"><div class="tt pn">${name}</div><div class="meta"><span>${sub}${k==='fajr'?' · до восхода '+hm(t.sunrise):''}</span>${next===k?'<span style="color:var(--acc);font-weight:650">следующий</span>':''}</div></div>
-    </div>`}).join('')}</div>`;
-}
-function dailyBlock(d){
-  const xs=dailiesOn(d);
-  return `<div class="section"><div class="row between"><h2>Каждый день</h2><button class="chip" data-a="adddaily">+ Ежедневная</button></div>
-    ${xs.length?xs.map(x=>{const on=logged(d,'d:'+x.id);return `<div class="item ${on?'done':''}">
-      <button class="tk ${on?'on':''}" data-a="dtog" data-d="${d}" data-id="${x.id}" aria-pressed="${on}" aria-label="${esc(x.title)}"></button>
-      <button class="tbody" data-a="daily" data-id="${x.id}"><div class="tt">${x.time?`<span class="time">${x.time}</span>`:''}${esc(x.title)}</div></button></div>`}).join(''):'<div class="empty">Задачи, которые повторяются каждый день: зарядка, чтение, вода… Галочки сбрасываются каждый новый день.</div>'}
+  const d=ui.day,ts=tasksOn(d),xs=dailiesOn(d),od=d===TODAY?overdue():[];
+  return header(dayName(d),(d===TODAY||d===addDays(TODAY,1)||d===addDays(TODAY,-1)?DWF[dow(d)]+', ':'')+dLong(d),'dy')+
+  (d!==TODAY?`<div class="row" style="justify-content:center"><button class="chip acc" data-a="today">Вернуться к сегодня</button></div>`:'')+
+  (od.length?`<div class="section"><div class="warnbox stack" style="gap:8px"><div class="row between"><b>Не сделано раньше: ${od.length}</b><button class="chip acc" data-a="alltoday">Все на сегодня</button></div>
+    ${od.map(t=>`<div class="row between small"><span class="grow" style="overflow-wrap:anywhere">${esc(t.title)} <span class="mute">· ${dShort(t.date)}</span></span><button class="chip" data-a="moveto" data-id="${t.id}" data-d="${TODAY}">На сегодня</button></div>`).join('')}</div></div>`:'')+
+  `<div class="section"><h2>Задачи</h2>
+    ${ts.map(taskItem).join('')||'<div class="empty">Пока пусто. Напишите задачу ниже и нажмите «+».</div>'}
+    ${addRow('task',`data-d="${d}"`,'Новая задача')}
+    <div class="hint">Время можно написать в начале: «14:00 Созвон»</div>
+  </div>
+  <div class="section"><h2>Каждый день</h2>
+    ${xs.map(x=>{const on=logged(d,'d:'+x.id);return `<div class="item ${on?'done':''}"><button class="tk ${on?'on':''}" data-a="dtog" data-d="${d}" data-id="${x.id}" aria-pressed="${on}" aria-label="${esc(x.title)}"></button><button class="tbody" data-a="daily" data-id="${x.id}"><div class="tt">${x.time?`<span class="time">${x.time}</span>`:''}${esc(x.title)}</div></button></div>`}).join('')||'<div class="empty">Дела, которые повторяются каждый день. Галочки обнуляются утром.</div>'}
+    ${addRow('daily','','Новое ежедневное дело')}
   </div>`;
 }
-function dateNav(d,extra){
-  return `<div class="row between"><button class="iconbtn" data-a="dy" data-n="-1" aria-label="Предыдущий день">${I.left}</button>${extra||(d!==TODAY?'<button class="chip" data-a="today">Сегодня</button>':'<span></span>')}<button class="iconbtn" data-a="dy" data-n="1" aria-label="Следующий день">${I.right}</button></div>`;
+function screenWeek(){
+  const m=monday(ui.day),days=dayList(m,addDays(m,6));
+  const sub=`${dShort(m)} — ${dShort(days[6])}`;
+  return header(m===monday(TODAY)?'Эта неделя':'Неделя',sub,'wk')+
+  (m!==monday(TODAY)?`<div class="row" style="justify-content:center"><button class="chip acc" data-a="today">К этой неделе</button></div>`:'')+
+  `<div class="stack" style="margin-top:12px">${days.map(d=>{const ts=tasksOn(d),c={n:ts.length,d:ts.filter(t=>t.done).length};return `<div class="wday ${d===TODAY?'today':''}">
+    <button class="wh" data-a="goday" data-d="${d}"><span><b>${DW[dow(d)]}</b> <span class="mute">${dShort(d)}</span></span><span class="small ${c.n&&c.d===c.n?'c-ok':'mute'}">${c.n?(c.d===c.n?'Всё сделано':`${c.n-c.d} осталось`):''}</span></button>
+    ${ts.map(t=>`<div class="wrow ${t.done?'done':''}"><button class="tk sm ${t.done?'on':''}" data-a="tog" data-id="${t.id}" aria-pressed="${t.done}" aria-label="${esc(t.title)}"></button><button class="tbody" data-a="task" data-id="${t.id}"><span class="tt small">${t.time?`<span class="time">${t.time}</span>`:''}${esc(t.title)}</span></button></div>`).join('')}
+    <form class="wadd" data-f="add" data-kind="task" data-d="${d}"><input name="t" placeholder="+ добавить" autocomplete="off" enterkeyhint="done" aria-label="Новая задача на ${dLong(d)}"></form>
+  </div>`}).join('')}</div>`;
 }
-const dayLabel=d=>(d===TODAY?'Сегодня, ':d===addDays(TODAY,-1)?'Вчера, ':d===addDays(TODAY,1)?'Завтра, ':DWF[dow(d)]+', ')+dLong(d);
-function screenNamaz(){
-  const d=curDay(),c=namazCfg();
-  const done=PRAYERS.filter(([k])=>logged(d,'n:'+k)).length;
-  return topbar('Намаз',dayLabel(d))+dateNav(d,`<button class="chip" data-a="namazcfg">${esc(c.label)}</button>`)+namazBlock(d)+
-    `<div class="hint" style="margin-top:12px">${done===5?'Все намазы этого дня прочитаны.':'Отмечайте прочитанный намаз галочкой. Каждый день список начинается заново.'}</div>`;
-}
-function dailyForm(x){
-  const isNew=!x;x=x||{title:'',time:''};
-  return `<form class="f" data-f="daily" data-id="${isNew?'':x.id}">
-    <label class="fld"><span>Что делать каждый день</span><input id="df-title" name="title" value="${esc(x.title)}" required autofocus autocomplete="off"></label>
-    <label class="fld"><span>Время (необязательно)</span><input id="df-time" type="time" name="time" value="${x.time||''}"></label>
-    <button class="btnp" type="submit">${isNew?'Добавить ежедневную задачу':'Сохранить'}</button>
-  </form>${isNew?'':`<button class="btn2 danger" data-a="deldaily" data-id="${x.id}" style="margin-top:10px;width:100%">Удалить ежедневную задачу</button>`}`;
-}
-function namazSheet(){
-  const n=S.namaz,cust=n.city==='custom';
-  return head('Намаз','Время считается по солнцу для выбранного города')+`<form class="f" data-f="namaz">
-    <label class="row small"><input type="checkbox" id="nz-on" name="on" ${n.on?'checked':''} style="width:auto"> Учитывать намазы в галочке дня в календаре</label>
-    <label class="fld"><span>Город</span><select id="nz-city" name="city">${CITIES.map(c=>`<option ${n.city===c[0]?'selected':''}>${c[0]}</option>`).join('')}<option value="custom" ${cust?'selected':''}>Свои координаты</option></select></label>
-    <div class="three" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><label class="fld"><span>Широта</span><input id="nz-lat" name="lat" type="number" step="any" value="${n.lat??''}" placeholder="43.24"></label><label class="fld"><span>Долгота</span><input id="nz-lng" name="lng" type="number" step="any" value="${n.lng??''}" placeholder="76.89"></label><label class="fld"><span>UTC+</span><input id="nz-tz" name="tz" type="number" step="0.5" value="${n.tz??''}" placeholder="5"></label></div>
-    <div class="hint">Координаты нужны, только если выбрано «Свои координаты».</div>
-    <label class="fld"><span>Метод расчёта</span><select id="nz-method" name="method">${Object.entries(METHODS).map(([k,v])=>`<option value="${k}" ${n.method===k?'selected':''}>${v.name}</option>`).join('')}</select></label>
-    <label class="fld"><span>Время Аср</span><select id="nz-asr" name="asr"><option value="hanafi" ${n.asr!=='shafii'?'selected':''}>Ханафитский мазхаб</option><option value="shafii" ${n.asr==='shafii'?'selected':''}>Шафиитский и другие</option></select></label>
-    <button class="btnp" type="submit">Сохранить</button>
-    <div class="hint">Время может отличаться от мечети на 1–3 минуты.</div></form>`;
-}
-function screenGoals(){
-  return topbar('Цели',monthTitle())+
-  `<button class="btnp" data-a="add" data-tab="goal" style="width:100%">Добавить цель</button>
-   <div class="section">${S.goals.length?S.goals.map(goalRow).join(''):'<div class="empty">Здесь будут ваши цели месяца.</div>'}</div>
-   ${S.goals.length?'<div class="hint" style="margin-top:12px">Нажмите на цель, чтобы разбить её на шаги и задачи.</div>':''}`;
+function screenMonth(){
+  const ym=ui.ym,[a,b]=monthBounds(ym),gs=goalsOf(ym);
+  let cal=DW.map(d=>`<div class="dw">${d}</div>`).join('');
+  for(let i=0;i<dow(a);i++)cal+='<div class="cell pad"></div>';
+  for(const d of dayList(a,b)){
+    const c=dayCount(d),ok=c.n>0&&c.d===c.n&&d<=TODAY,open=tasksOn(d).filter(t=>!t.done).length;
+    cal+=`<button class="cell ${d===TODAY?'today':''}" data-a="goday" data-d="${d}" aria-label="${dLong(d)}${open?`, задач: ${open}`:''}${ok?', всё сделано':''}">
+      <span class="n">${pd(d).getDate()}</span>${ok?'<span class="ok"></span>':open?`<span class="dots">${'<i></i>'.repeat(Math.min(4,open))}</span>`:''}</button>`;
+  }
+  return header(ymTitle(ym),'','mo')+
+  `<div class="section" style="margin-top:6px"><h2>Цели месяца</h2>
+    ${gs.map(g=>`<div class="item ${g.done?'done':''}"><button class="tk ${g.done?'on':''}" data-a="gtog" data-id="${g.id}" aria-pressed="${g.done}" aria-label="${esc(g.title)}"></button><button class="tbody" data-a="goal" data-id="${g.id}"><div class="tt">${esc(g.title)}</div></button></div>`).join('')||'<div class="empty">Запишите 3–5 главных целей на месяц.</div>'}
+    ${addRow('goal','','Новая цель на месяц')}
+  </div>
+  <div class="section"><div class="row between"><h2>Календарь</h2><span class="small mute">нажмите на день</span></div><div class="cal">${cal}</div></div>`;
 }
 function screenMoney(){
-  const ym=ui.finYm,{inc,exp,bal,es}=finStat(ym);
+  const ym=ui.ym,{inc,exp,bal,es}=finStat(ym);
   const plan=S.finance.plans[ym]||{};
   const [a,b]=monthBounds(ym);
   const daysPassed=TODAY<a?0:TODAY>b?diff(a,b)+1:diff(a,TODAY)+1;
@@ -465,278 +358,140 @@ function screenMoney(){
   }
   const notesOf=(c,type)=>es.filter(e=>e.type===type&&e.category===c&&e.note).map(e=>`${esc(e.note)} — ${money(e.amount)}`);
   const catBars=(list,total,color,type)=>`<div class="card hbar">${list.map(([c,v])=>{const ns=c===OTHER?notesOf(c,type):[];return `<div><div class="small" style="margin-bottom:5px">${esc(c)}</div>${bar(v/total*100,'',color)}${ns.length?`<div class="small mute" style="margin-top:6px;display:flex;flex-direction:column;gap:2px">${ns.map(n=>`<span>· ${n}</span>`).join('')}</div>`:''}</div><b style="text-align:right;align-self:start">${money(v)}</b>`}).join('')}</div>`;
-  return topbar('Финансы','Доходы и расходы за месяц')+
-  `<div class="row between" style="margin-bottom:12px"><button class="iconbtn" data-a="fym" data-n="-1" aria-label="Предыдущий месяц">${I.left}</button><h2>${ymTitle(ym)}</h2><button class="iconbtn" data-a="fym" data-n="1" aria-label="Следующий месяц">${I.right}</button></div>
-   <div class="money3"><div class="card"><span class="small mute">Заработал</span><b class="c-ok">${money(inc)}</b></div><div class="card"><span class="small mute">Потратил</span><b class="c-bad">${money(exp)}</b></div><div class="card"><span class="small mute">Осталось</span><b class="${bal<0?'c-bad':''}">${money(bal)}</b></div></div>
-   <div class="btnrow" style="margin-top:12px"><button class="btn2 grow" data-a="addop" data-t="income">+ Доход</button><button class="btn2 grow" data-a="addop" data-t="expense">+ Расход</button></div>
+  return header('Финансы',ymTitle(ym),'mo')+
+  `<div class="money3" style="margin-top:6px"><div class="card"><span class="small mute">Заработал</span><b class="c-ok">${money(inc)}</b></div><div class="card"><span class="small mute">Потратил</span><b class="c-bad">${money(exp)}</b></div><div class="card"><span class="small mute">Осталось</span><b class="${bal<0?'c-bad':''}">${money(bal)}</b></div></div>
+   <div class="btnrow" style="margin-top:12px"><button class="btnp" data-a="addop" data-t="income">+ Доход</button><button class="btnp" data-a="addop" data-t="expense" style="background:var(--bad)">− Расход</button></div>
    <div class="section"><div class="row between"><h2>План на месяц</h2><button class="chip" data-a="plan">${plan.income||plan.expense?'Изменить':'Задать'}</button></div>
      ${plan.income||plan.expense?`<div class="card stack">
        ${plan.income?`<div><div class="small" style="margin-bottom:6px">Доход: ${money(inc)} из ${money(plan.income)}</div>${bar(inc/plan.income*100,'ok')}${inc<plan.income?`<div class="small mute" style="margin-top:6px">До цели ещё ${money(plan.income-inc)}</div>`:''}</div>`:''}
        ${plan.expense?(()=>{const c=exp>plan.expense?'bad':exp>plan.expense*.85?'warn':'ok';return `<div><div class="small" style="margin-bottom:6px">Расходы: ${money(exp)} из ${money(plan.expense)}</div>${bar(exp/plan.expense*100,c)}<div class="small ${exp>plan.expense?'c-bad':'mute'}" style="margin-top:6px">${exp>plan.expense?`Лимит превышен на ${money(exp-plan.expense)}`:`Можно потратить ещё ${money(plan.expense-exp)}`}</div></div>`})():''}
-     </div>`:'<div class="empty">Задайте, сколько хотите заработать и сколько готовы потратить.</div>'}
+     </div>`:''}
    </div>
    <div class="section"><h2>Куда ушли деньги</h2>${expCats.length?catBars(expCats,exp,'var(--bad)','expense')+`<div class="small mute">В среднем ${money(daysPassed?exp/daysPassed:0)} в день</div>`:'<div class="empty">Расходов за месяц пока нет.</div>'}</div>
    <div class="section"><h2>Откуда пришли</h2>${incCats.length?catBars(incCats,inc,'var(--ok)','income'):'<div class="empty">Доходов за месяц пока нет.</div>'}</div>
-   <div class="section"><h2>Все операции</h2>${ops||'<div class="empty">Операций пока нет. Нажмите «+», чтобы записать доход или расход.</div>'}</div>`;
+   <div class="section"><h2>Все операции</h2>${ops||'<div class="empty">Операций пока нет.</div>'}</div>
+   <div class="section"><div class="row between"><span class="small mute">Валюта: ${esc(S.finance.currency)}</span><button class="chip" data-a="currency">Сменить валюту</button></div></div>`;
 }
 
 /* ===================== sheets ===================== */
 let stack=[];
-function openSheet(fn){stack.push(fn);renderSheet();const p=$('#panel');p.scrollTop=0;setTimeout(()=>{const f=p.querySelector('[autofocus]');if(f)f.focus()},60)}
+function openSheet(fn){stack.push(fn);renderSheet();$('#panel').scrollTop=0}
 function closeSheet(){stack.pop();renderSheet()}
-function closeAll(){stack=[];renderSheet()}
 function renderSheet(){
   const sh=$('#sheet');
   if(!stack.length){sh.hidden=true;return}
   const html=stack[stack.length-1]();
   if(html==null){stack.pop();return renderSheet()}
-  const p=$('#panel'),y=p.scrollTop;
-  p.innerHTML='<div class="grab"></div>'+html;sh.hidden=false;p.scrollTop=y;
+  $('#panel').innerHTML='<div class="grab"></div>'+html;sh.hidden=false;
 }
-const head=(t,sub)=>`<div class="sheethead"><div class="grow"><h2>${t}</h2>${sub?`<div class="small mute" style="margin-top:3px">${sub}</div>`:''}</div><button class="x" data-a="close" aria-label="Закрыть">×</button></div>`;
-function linkOptions(sel){
-  let o=`<option value="" ${!sel?'selected':''}>Без цели</option>`;
-  for(const g of S.goals){const ks=S.keyTasks.filter(k=>k.goalId===g.id);if(!ks.length)continue;o+=`<optgroup label="${esc(g.title)}">${ks.map(k=>`<option value="${k.id}" ${sel===k.id?'selected':''}>${esc(k.title)}</option>`).join('')}</optgroup>`}
-  return o;
-}
-const goalOptions=(sel,none)=>(none?`<option value="">${none}</option>`:'')+S.goals.map(g=>`<option value="${g.id}" ${sel===g.id?'selected':''}>${esc(g.title)}</option>`).join('');
-const sphereOptions=sel=>S.spheres.map(s=>`<option value="${s.id}" ${sel===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
-
-function taskForm(s,pre={}){
-  const isNew=!s;s=s||{title:'',date:pre.date||curDay(),time:'',keyTaskId:pre.keyTaskId||null};
-  return `<form class="f" data-f="task" data-id="${isNew?'':s.id}">
-    <label class="fld"><span>Что сделать</span><input id="tf-title" name="title" value="${esc(s.title)}" required autofocus autocomplete="off"></label>
-    ${S.keyTasks.length?`<label class="fld"><span>К какому шагу цели относится</span><select id="tf-link" name="link">${linkOptions(s.keyTaskId)}</select></label>`:''}
-    <div class="two"><label class="fld"><span>Дата</span><input id="tf-date" type="date" name="date" value="${s.date||''}" required></label><label class="fld"><span>Время</span><input id="tf-time" type="time" name="time" value="${s.time||''}"></label></div>
-    ${isNew?'<label class="fld"><span>Чек-пункты, каждый с новой строки (необязательно)</span><textarea id="tf-checks" name="checks"></textarea></label><label class="row small"><input type="checkbox" id="tf-repeat" name="repeat" style="width:auto"> Повторять каждый день</label>':''}
-    <button class="btnp" type="submit">${isNew?'Добавить задачу':'Сохранить'}</button>
-  </form>`;
-}
-function keyForm(k,pre={}){
-  const isNew=!k;k=k||{goalId:pre.goalId,title:'',due:''};
-  return `<form class="f" data-f="key" data-id="${isNew?'':k.id}" data-g="${k.goalId}">
-    <label class="fld"><span>Шаг к цели</span><input id="kf-title" name="title" value="${esc(k.title)}" placeholder="Крупный шаг на 1–2 недели" required autofocus autocomplete="off"></label>
-    <label class="fld"><span>Срок (необязательно)</span><input id="kf-due" type="date" name="due" value="${k.due||''}"></label>
-    <button class="btnp" type="submit">${isNew?'Добавить шаг':'Сохранить'}</button>
-  </form>`;
-}
-function goalForm(g){
-  const isNew=!g;g=g||{sphereId:S.spheres[0]?.id,title:''};
-  return `<form class="f" data-f="goal" data-id="${isNew?'':g.id}">
-    <label class="fld"><span>Цель на месяц</span><input id="gf-title" name="title" value="${esc(g.title)}" required autofocus autocomplete="off"></label>
-    ${S.spheres.length?`<label class="fld"><span>Сфера</span><select id="gf-sphere" name="sphereId">${sphereOptions(g.sphereId)}</select></label>`:''}
-    <button class="btnp" type="submit">${isNew?'Добавить цель':'Сохранить'}</button>
-  </form>`;
-}
-function eventForm(e,pre={}){
-  const isNew=!e;e=e||{title:'',date:pre.date||curDay(),time:'',goalId:''};
-  return `<form class="f" data-f="event" data-id="${isNew?'':e.id}">
-    <label class="fld"><span>Событие</span><input id="ef-title" name="title" value="${esc(e.title)}" placeholder="Запуск, встреча, дедлайн, оплата" required autofocus autocomplete="off"></label>
-    <div class="two"><label class="fld"><span>Дата</span><input id="ef-date" type="date" name="date" value="${e.date}" required></label><label class="fld"><span>Время</span><input id="ef-time" type="time" name="time" value="${e.time||''}"></label></div>
-    ${S.goals.length?`<label class="fld"><span>Связанная цель</span><select id="ef-goal" name="goalId">${goalOptions(e.goalId,'Без цели')}</select></label>`:''}
-    <button class="btnp" type="submit">${isNew?'Добавить событие':'Сохранить'}</button>
-  </form>`;
-}
+const head=t=>`<div class="sheethead"><h2>${t}</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>`;
+function taskSheet(id){return()=>{
+  const t=taskById(id);if(!t)return null;
+  const gs=goalsOf(t.date.slice(0,7));
+  return head('Задача')+`<form class="f" data-f="task" data-id="${id}">
+    <input id="ts-title" name="title" value="${esc(t.title)}" required autocomplete="off" aria-label="Название">
+    <div class="btnrow">${[[TODAY,'Сегодня'],[addDays(TODAY,1),'Завтра']].map(([d,l])=>`<button type="button" class="btn2" data-a="moveto" data-id="${id}" data-d="${d}" ${t.date===d?'disabled style="opacity:.5"':''}>${l}</button>`).join('')}</div>
+    <div class="two"><label class="fld"><span>Дата</span><input id="ts-date" type="date" name="date" value="${t.date}" required></label><label class="fld"><span>Время</span><input id="ts-time" type="time" name="time" value="${t.time||''}"></label></div>
+    ${gs.length?`<label class="fld"><span>Цель</span><select id="ts-goal" name="goalId"><option value="">Без цели</option>${gs.map(g=>`<option value="${g.id}" ${t.goalId===g.id?'selected':''}>${esc(g.title)}</option>`).join('')}</select></label>`:''}
+    <button class="btnp" type="submit">Сохранить</button>
+  </form><button class="btn2 danger" data-a="deltask" data-id="${id}" style="margin-top:10px;width:100%">Удалить</button>`}}
+function simpleSheet(title,kind,obj,withTime){return ()=>head(title)+`<form class="f" data-f="${kind}" data-id="${obj.id}">
+    <input id="ss-title" name="title" value="${esc(obj.title)}" required autocomplete="off" aria-label="Название">
+    ${withTime?`<label class="fld"><span>Время (необязательно)</span><input id="ss-time" type="time" name="time" value="${obj.time||''}"></label>`:''}
+    <button class="btnp" type="submit">Сохранить</button></form>
+    <button class="btn2 danger" data-a="del${kind}" data-id="${obj.id}" style="margin-top:10px;width:100%">Удалить</button>`}
 function opForm(op){
   const isNew=!op;const t=op?op.type:ui.moneyType;
   op=op||{type:t,amount:'',category:'',date:TODAY,note:''};
   const cats=catList(t);
   return `${isNew?`<div class="tabs money"><button class="exp ${t==='expense'?'on':''}" data-a="mtype" data-t="expense">Расход</button><button class="inc ${t==='income'?'on':''}" data-a="mtype" data-t="income">Доход</button></div>`:''}
   <form class="f" data-f="op" data-id="${isNew?'':op.id}" data-t="${t}">
-    <label class="fld"><span>Сумма, ${esc(S.finance.currency)}</span><input id="of-amount" type="number" inputmode="decimal" min="0" step="any" name="amount" value="${op.amount}" required autofocus></label>
-    <label class="fld"><span>${t==='income'?'Откуда':'На что'}</span><input id="of-cat" name="category" list="of-cats" value="${esc(op.category)}" placeholder="Выберите или впишите свою" required autocomplete="off"><datalist id="of-cats">${cats.map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist></label>
-    <div class="chips">${cats.slice(0,14).map(c=>`<button type="button" class="chip" data-a="pickcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-    <div class="two"><label class="fld"><span>Дата</span><input id="of-date" type="date" name="date" value="${op.date}" required></label><label class="fld"><span>Комментарий${op.category===OTHER?' (обязательно)':''}</span><input id="of-note" name="note" value="${esc(op.note||'')}" placeholder="${op.category===OTHER?'На что именно':''}" autocomplete="off"></label></div>
+    <label class="fld"><span>Сумма, ${esc(S.finance.currency)}</span><input id="of-amount" type="number" inputmode="decimal" min="0" step="any" name="amount" value="${op.amount}" required></label>
+    <input type="hidden" id="of-cat" name="category" value="${esc(op.category)}">
+    <div class="fld"><span>${t==='income'?'Откуда':'На что'}</span><div class="chips">${cats.map(c=>`<button type="button" class="chip ${op.category===c?'acc':''}" data-a="pickcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+    <label class="fld"><span id="of-note-l">Комментарий${op.category===OTHER?' (обязательно)':''}</span><input id="of-note" name="note" value="${esc(op.note||'')}" autocomplete="off"></label>
+    <label class="fld"><span>Дата</span><input id="of-date" type="date" name="date" value="${op.date}" required></label>
     <button class="btnp" type="submit">${isNew?(t==='income'?'Записать доход':'Записать расход'):'Сохранить'}</button>
   </form>
   ${isNew?'':`<button class="btn2 danger" data-a="delop" data-id="${op.id}" style="margin-top:10px;width:100%">Удалить операцию</button>`}`;
 }
-function addSheet(){
-  const t=ui.addTab,pre=ui.addPre||{};
-  const tabs={task:'Задача',goal:'Цель',event:'Событие',money:'Деньги'};
-  return head('Добавить')+`<div class="tabs">${Object.entries(tabs).map(([k,v])=>`<button class="${t===k?'on':''}" data-a="tab" data-t="${k}">${v}</button>`).join('')}</div>`+
-    (t==='task'?taskForm(null,pre):t==='goal'?goalForm(null):t==='event'?eventForm(null,pre):opForm(null));
-}
-function taskSheet(id){return()=>{
-  const s=subById(id);if(!s)return null;
-  const g=goalOfSub(s),k=s.keyTaskId&&keyById(s.keyTaskId);
-  return head(esc(s.title),[s.date?DWF[dow(s.date)]+', '+dLong(s.date)+(s.time?' · '+s.time:''):'',g?esc(g.title)+' → '+esc(k.title):''].filter(Boolean).join('<br>'))+
-  `<div class="stack">
-    ${(s.moves||0)>=3&&!s.done?`<div class="warnbox" style="border-color:var(--bad)"><b class="c-bad">Застряла.</b> Задачу переносили ${s.moves} раза. Разбейте её на шаги поменьше или удалите.</div>`:''}
-    <button class="${s.done?'btn2':'btnp'}" data-a="tog" data-id="${s.id}">${s.done?'Снять галочку':'Отметить выполненной'}</button>
-    <div><div class="small mute" style="margin-bottom:4px;font-weight:600">Чек-пункты</div>
-      ${(s.checks||[]).map(c=>`<button class="chk ${c.done?'on':''}" data-a="check" data-id="${s.id}" data-c="${c.id}"><span class="tk sm ${c.done?'on':''}"></span><span>${esc(c.text)}</span></button>`).join('')}
-      <form class="f" data-f="check" data-id="${s.id}" style="flex-direction:row;margin-top:8px"><input id="ck-new" name="text" placeholder="Новый пункт" autocomplete="off" required><button class="btn2" type="submit">Добавить</button></form>
-    </div>
-    <div class="btnrow"><button class="btn2" data-a="move" data-id="${s.id}">Перенести</button><button class="btn2" data-a="edittask" data-id="${s.id}">Изменить</button><button class="btn2 danger" data-a="delsub" data-id="${s.id}">Удалить</button></div>
-  </div>`}}
-function moveSheet(id){return()=>{
-  const s=subById(id);if(!s)return null;
-  const base=s.date>=TODAY?s.date:TODAY;
-  return head('Перенести',esc(s.title))+`<div class="stack">
-    ${s.prev&&s.prev!==s.date?`<button class="btnp" data-a="moveto" data-id="${id}" data-d="${s.prev}">Вернуть обратно на ${dShort(s.prev)}</button>`:''}
-    <div class="btnrow">${[[addDays(s.date,-1),'На день раньше'],[TODAY,'Сегодня'],[addDays(TODAY,1),'Завтра'],[addDays(base,7),'Через неделю']].filter(([x],i,a)=>x!==s.date&&a.findIndex(y=>y[0]===x)===i).map(([x,l])=>`<button class="btn2" data-a="moveto" data-id="${id}" data-d="${x}">${l} · ${dShort(x)}</button>`).join('')}</div>
-    <div class="hint">Или выберите любой день:</div>
-    <form class="f" data-f="move" data-id="${id}" style="flex-direction:row"><input id="mv-date" type="date" name="date" value="${s.date}" required><button class="btnp" type="submit">Перенести</button></form>
-    <div class="hint">После третьего переноса вперёд задача помечается «Застряла». Возврат на более ранний день не считается.</div></div>`}}
-function goalSheet(id){return()=>{
-  const g=goalById(id);if(!g)return null;
-  const keys=S.keyTasks.filter(k=>k.goalId===g.id);
-  return head(esc(g.title),esc(sphereById(g.sphereId).name))+
-  `<div class="stack">
-    <button class="${g.done?'btn2':'btnp'}" data-a="goaltog" data-id="${g.id}">${g.done?'Снять галочку с цели':'Цель достигнута'}</button>
-    <div class="row between"><h3>Шаги к цели</h3><button class="chip" data-a="addkey" data-g="${g.id}">+ Шаг</button></div>
-    ${keys.length?keys.map(k=>{
-      const ss=S.subtasks.filter(s=>s.keyTaskId===k.id).sort((a,b)=>a.date.localeCompare(b.date));
-      return `<div class="step">
-        <div class="row" style="align-items:flex-start">${box(k.done,'keytog',k.id,k.title)}<button class="tbody" data-a="editkey" data-id="${k.id}"><div class="tt" style="${k.done?'color:var(--mute);text-decoration:line-through':''}">${esc(k.title)}</div>${k.due?`<div class="meta"><span>до ${dShort(k.due)}</span></div>`:''}</button></div>
-        ${ss.map(s=>`<div class="sub ${s.done?'done':''}">${box(s.done,'tog',s.id,s.title,true)}<button class="tbody" data-a="task" data-id="${s.id}"><span class="tt small">${esc(s.title)}</span> <span class="small mute">${dShort(s.date)}</span></button></div>`).join('')}
-        <div><button class="chip" data-a="add" data-tab="task" data-k="${k.id}">+ Задача</button></div>
-      </div>`}).join(''):'<div class="empty">Разбейте цель на несколько шагов, а шаги — на задачи по дням.</div>'}
-    <div class="btnrow"><button class="btn2" data-a="editgoal" data-id="${g.id}">Изменить цель</button><button class="btn2 danger" data-a="delgoal" data-id="${g.id}">Удалить цель</button></div>
-  </div>`}}
-function eventSheet(id){return()=>{
-  const e=S.events.find(x=>x.id===id);if(!e)return null;
-  return head('Событие',`${DWF[dow(e.date)]}, ${dLong(e.date)}`)+eventForm(e)+`<button class="btn2 danger" data-a="delevent" data-id="${e.id}" style="margin-top:10px;width:100%">Удалить событие</button>`}}
 function planSheet(){
-  const ym=ui.finYm,p=S.finance.plans[ym]||{};
+  const ym=ui.ym,p=S.finance.plans[ym]||{};
   return head('План на '+ymTitle(ym).toLowerCase())+`<form class="f" data-f="plan">
     <label class="fld"><span>Хочу заработать, ${esc(S.finance.currency)}</span><input id="pl-inc" type="number" min="0" step="any" name="income" value="${p.income||''}"></label>
     <label class="fld"><span>Лимит расходов, ${esc(S.finance.currency)}</span><input id="pl-exp" type="number" min="0" step="any" name="expense" value="${p.expense||''}"></label>
     <button class="btnp" type="submit">Сохранить</button></form>`;
 }
-function settingsSheet(){
-  return head('Настройки')+`<form class="f" data-f="settings">
-    <label class="fld"><span>Фокус месяца</span><input id="st-focus" name="focus" value="${esc(S.month.focus||'')}" placeholder="Главное в этом месяце" autocomplete="off"></label>
-    <label class="fld"><span>Валюта</span><input id="st-cur" name="currency" value="${esc(S.finance.currency)}" placeholder="₸, ₽, $" autocomplete="off"></label>
-    <button class="btnp" type="submit">Сохранить</button></form>
-    <div class="section"><h3>Сферы целей</h3><div class="chips">${S.spheres.map(s=>`<span class="chip"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}${S.goals.some(g=>g.sphereId===s.id)?'':`<button class="x" style="width:22px;height:22px;font-size:15px;background:none" data-a="delsphere" data-id="${s.id}" aria-label="Удалить сферу ${esc(s.name)}">×</button>`}</span>`).join('')}</div>
-      <form class="f" data-f="sphere" style="flex-direction:row"><input id="st-sphere" name="name" placeholder="Новая сфера" required autocomplete="off"><button class="btn2" type="submit">Добавить</button></form></div>
-    <div class="section"><h3>Намаз</h3><button class="btn2" data-a="namazcfg">Город и метод расчёта · ${esc(namazCfg().label)}</button></div>
-    <div class="section"><h3>Месяц</h3><div class="btnrow"><button class="btn2" data-a="newmonth">Начать новый месяц</button><button class="btn2 danger" data-a="wipe">Очистить всё</button></div>
-      <div class="small mute">${syncState==='db'?'Данные хранятся в вашем аккаунте и видны только вам.':'Данные хранятся в этом браузере.'}</div></div>`;
-}
-function newMonthSheet(){
-  const cur=S.month.start.slice(0,7),now=TODAY.slice(0,7);
-  const def=now>cur?now:ymShift(cur,1);
-  return head('Новый месяц','Цели и шаги текущего месяца закроются. Финансы сохранятся.')+`<form class="f" data-f="newmonth">
-    <label class="fld"><span>Месяц</span><input id="nm-month" type="month" name="month" value="${def}" required></label>
-    <label class="row small"><input type="checkbox" id="nm-carry" name="carry" checked style="width:auto"> Перенести невыполненные задачи на первый день</label>
-    <button class="btnp" type="submit">Начать месяц</button></form>`;
-}
 
 /* ===================== render ===================== */
 function render(){
   const r=ui.route;
-  const html={month:screenMonth,day:screenDay,goals:screenGoals,namaz:screenNamaz,money:screenMoney}[r]();
-  $('.fab').hidden=r==='namaz';
+  const html={month:screenMonth,week:screenWeek,day:screenDay,money:screenMoney}[r]();
   $('#app').innerHTML=`<div class="wrap">${html}<div style="margin-top:28px;display:flex;justify-content:center">${syncHTML()}</div></div>`;
-  $('#nav').innerHTML=[['month','Месяц'],['day','День'],['goals','Цели'],['namaz','Намаз'],['money','Финансы']].map(([k,v])=>`<button class="${r===k?'on':''}" data-a="nav" data-r="${k}" aria-current="${r===k?'page':'false'}">${I[k]}<span>${v}</span></button>`).join('');
+  $('#nav').innerHTML=[['month','Месяц'],['week','Неделя'],['day','День'],['money','Финансы']].map(([k,v])=>`<button class="${r===k?'on':''}" data-a="nav" data-r="${k}" aria-current="${r===k?'page':'false'}">${I[k]}<span>${v}</span></button>`).join('');
+  if(ui.focus){const f=document.querySelector(ui.focus);ui.focus=null;if(f)f.focus()}
 }
 let toastT;
-function toast(m,act,label){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.dataset.a=act;b.textContent=label||'Отменить';t.appendChild(b)}t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,act?6000:1800)}
+function toast(m,act,label){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.dataset.a=act;b.textContent=label||'Отменить';t.appendChild(b)}t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,act?5000:1600)}
 function arm(el,text){if(el.dataset.armed)return true;el.dataset.armed='1';el.textContent=text||'Нажмите ещё раз, чтобы удалить';return false}
+let lastDeleted=null;
 
 /* ===================== actions ===================== */
 const A={
-  nav:d=>{location.hash=d.r},
-  today:()=>{ui.day=TODAY;render()},
-  ntog:d=>{toggleLog(d.d,'n:'+d.p);commit()},
+  nav:d=>{if(d.r==='day'&&ui.route==='day')ui.day=TODAY;location.hash=d.r},
+  today:()=>{ui.day=TODAY;ui.ym=TODAY.slice(0,7);render()},
+  dy:d=>{ui.day=addDays(ui.day,+d.n);ui.ym=ui.day.slice(0,7);render()},
+  wk:d=>{ui.day=addDays(ui.day,7*+d.n);ui.ym=ui.day.slice(0,7);render()},
+  mo:d=>{ui.ym=ymShift(ui.ym,+d.n);render()},
+  goday:d=>{ui.day=d.d;ui.ym=d.d.slice(0,7);location.hash='day';if(ui.route==='day')render()},
+  tog:d=>{const t=taskById(d.id);t.done=!t.done;commit()},
   dtog:d=>{toggleLog(d.d,'d:'+d.id);commit()},
-  adddaily:()=>openSheet(()=>head('Ежедневная задача','Появляется каждый день, галочка сбрасывается утром')+dailyForm(null)),
-  daily:d=>openSheet(()=>{const x=S.daily.find(y=>y.id===d.id);return x?head('Ежедневная задача')+dailyForm(x):null}),
-  deldaily:(d,el)=>{if(!arm(el))return;S.daily=S.daily.filter(x=>x.id!==d.id);for(const k of Object.keys(S.dailyLog)){S.dailyLog[k]=S.dailyLog[k].filter(v=>v!=='d:'+d.id);if(!S.dailyLog[k].length)delete S.dailyLog[k]}closeSheet();commit('Удалено')},
-  namazcfg:()=>openSheet(namazSheet),
-  goday:d=>{ui.day=d.d;location.hash='day';if(ui.route==='day')render()},
-  dy:d=>{ui.day=addDays(curDay(),+d.n);render()},
-  fym:d=>{ui.finYm=ymShift(ui.finYm,+d.n);render()},
-  tog:d=>{const s=subById(d.id);s.done=!s.done;commit()},
-  goaltog:d=>{const g=goalById(d.id);g.done=!g.done;commit(g.done?'Цель достигнута':null)},
-  keytog:d=>{const k=keyById(d.id);k.done=!k.done;commit()},
-  check:d=>{const s=subById(d.id),c=s.checks.find(x=>x.id===d.c);c.done=!c.done;commit()},
+  gtog:d=>{const g=findGoal(d.id);g.done=!g.done;commit(g.done?'Цель достигнута':null)},
   task:d=>openSheet(taskSheet(d.id)),
-  goal:d=>openSheet(goalSheet(d.id)),
-  event:d=>openSheet(eventSheet(d.id)),
-  add:d=>{
-    if(!d.tab&&ui.route==='money'){ui.moneyType='expense';openSheet(()=>head('Новая операция')+opForm(null));return}
-    ui.addTab=d.tab||'task';ui.addPre={date:d.d||(ui.route==='day'?curDay():undefined),keyTaskId:d.k};openSheet(addSheet)},
-  tab:d=>{ui.addTab=d.t;renderSheet()},
+  daily:d=>{const x=S.daily.find(y=>y.id===d.id);if(x)openSheet(simpleSheet('Ежедневное дело','daily',x,true))},
+  goal:d=>{const g=findGoal(d.id);if(g)openSheet(simpleSheet('Цель','goal',g,false))},
   close:()=>closeSheet(),
-  addkey:d=>openSheet(()=>head('Новый шаг',esc(goalById(d.g)?.title))+keyForm(null,{goalId:d.g})),
-  move:d=>openSheet(moveSheet(d.id)),
-  moveto:d=>{moveSub(subById(d.id),d.d);closeSheet();commit('Перенесено на '+dShort(d.d))},
-  edittask:d=>openSheet(()=>{const s=subById(d.id);return s?head('Изменить задачу')+taskForm(s):null}),
-  delsub:(d,el)=>{if(!arm(el))return;S.subtasks=S.subtasks.filter(x=>x.id!==d.id);closeSheet();commit('Удалено')},
-  editkey:d=>openSheet(()=>{const k=keyById(d.id);return k?head('Изменить шаг')+keyForm(k)+`<button class="btn2 danger" data-a="delkey" data-id="${k.id}" style="margin-top:10px;width:100%">Удалить шаг</button>`:null}),
-  delkey:(d,el)=>{if(!arm(el,'Задачи шага станут без цели. Нажмите ещё раз'))return;S.subtasks.forEach(s=>{if(s.keyTaskId===d.id)s.keyTaskId=null});S.keyTasks=S.keyTasks.filter(k=>k.id!==d.id);closeSheet();commit('Шаг удалён')},
-  editgoal:d=>openSheet(()=>{const g=goalById(d.id);return g?head('Изменить цель')+goalForm(g):null}),
-  delgoal:(d,el)=>{if(!arm(el,'Удалить вместе с шагами и задачами? Нажмите ещё раз'))return;const ks=S.keyTasks.filter(k=>k.goalId===d.id).map(k=>k.id);S.subtasks=S.subtasks.filter(s=>!ks.includes(s.keyTaskId));S.keyTasks=S.keyTasks.filter(k=>k.goalId!==d.id);S.goals=S.goals.filter(g=>g.id!==d.id);S.events.forEach(e=>{if(e.goalId===d.id)e.goalId=''});closeAll();commit('Цель удалена')},
-  delevent:(d,el)=>{if(!arm(el))return;S.events=S.events.filter(e=>e.id!==d.id);closeAll();commit('Событие удалено')},
-  carry:(d,el)=>{if(!arm(el,'Точно перенести на завтра? Нажмите ещё раз'))return;const t=addDays(d.d,1);let c=0;S.subtasks.forEach(s=>{if(s.date===d.d&&!s.done){moveSub(s,t);s.carriedFrom=d.d;c++}});ui.lastCarry={from:d.d,to:t};commit();toast(`Перенесено на завтра: ${c}`,'undocarry')},
-  undocarry:()=>{const l=ui.lastCarry;if(!l)return;A.carryback({d:l.to,from:l.from});ui.lastCarry=null},
-  carryback:d=>{let c=0;S.subtasks.forEach(s=>{if(s.date===d.d&&s.carriedFrom===d.from&&!s.done){moveSub(s,d.from);c++}});$('#toast').hidden=true;commit(`Возвращено на ${dShort(d.from)}: ${c}`)},
-  addop:d=>{ui.moneyType=d.t;openSheet(()=>head('Новая операция')+opForm(null))},
-  mtype:d=>{ui.moneyType=d.t;renderSheet()},
-  pickcat:d=>{const i=$('#of-cat');if(i)i.value=d.c;const n=$('#of-note');if(n){n.placeholder=d.c===OTHER?'На что именно — обязательно':'';if(d.c===OTHER)n.focus()}},
+  moveto:d=>{const t=taskById(d.id);const from=t.date;t.date=d.d;stack=[];renderSheet();save();render();toast('Перенесено на '+(d.d===TODAY?'сегодня':d.d===addDays(TODAY,1)?'завтра':dShort(d.d)),'undomove');lastDeleted={kind:'move',id:t.id,from}},
+  undomove:()=>{if(lastDeleted?.kind==='move'){const t=taskById(lastDeleted.id);if(t)t.date=lastDeleted.from}else if(lastDeleted?.kind==='task')S.tasks.push(lastDeleted.item);else if(lastDeleted?.kind==='moveall')lastDeleted.items.forEach(([id,date])=>{const t=taskById(id);if(t)t.date=date});lastDeleted=null;$('#toast').hidden=true;commit()},
+  alltoday:()=>{const items=overdue().map(t=>[t.id,t.date]);items.forEach(([id])=>taskById(id).date=TODAY);lastDeleted={kind:'moveall',items};save();render();toast(`Перенесено на сегодня: ${items.length}`,'undomove')},
+  deltask:d=>{const t=taskById(d.id);S.tasks=S.tasks.filter(x=>x.id!==d.id);lastDeleted={kind:'task',item:t};stack=[];renderSheet();save();render();toast('Задача удалена','undomove')},
+  deldaily:(d,el)=>{if(!arm(el))return;S.daily=S.daily.filter(x=>x.id!==d.id);for(const k of Object.keys(S.dailyLog)){S.dailyLog[k]=S.dailyLog[k].filter(v=>v!=='d:'+d.id);if(!S.dailyLog[k].length)delete S.dailyLog[k]}closeSheet();commit('Удалено')},
+  delgoal:(d,el)=>{if(!arm(el))return;for(const ym in S.goals)S.goals[ym]=S.goals[ym].filter(g=>g.id!==d.id);S.tasks.forEach(t=>{if(t.goalId===d.id)t.goalId=''});closeSheet();commit('Цель удалена')},
+  addop:d=>{ui.moneyType=d.t;openSheet(()=>head(ui.moneyType==='income'?'Доход':'Расход')+opForm(null));setTimeout(()=>$('#of-amount')?.focus(),60)},
+  mtype:d=>{const a=$('#of-amount')?.value;ui.moneyType=d.t;renderSheet();if(a)$('#of-amount').value=a},
+  pickcat:d=>{$('#of-cat').value=d.c;document.querySelectorAll('[data-a=pickcat]').forEach(b=>b.classList.toggle('acc',b.dataset.c===d.c));$('#of-note-l').textContent='Комментарий'+(d.c===OTHER?' (обязательно)':'');if(d.c===OTHER)$('#of-note').focus()},
   editop:d=>openSheet(()=>{const o=S.finance.entries.find(e=>e.id===d.id);return o?head(o.type==='income'?'Доход':'Расход')+opForm(o):null}),
   delop:(d,el)=>{if(!arm(el))return;S.finance.entries=S.finance.entries.filter(e=>e.id!==d.id);closeSheet();commit('Операция удалена')},
   plan:()=>openSheet(planSheet),
-  settings:()=>openSheet(settingsSheet),
-  delsphere:d=>{S.spheres=S.spheres.filter(s=>s.id!==d.id);commit()},
-  newmonth:()=>{closeAll();openSheet(newMonthSheet)},
-  wipe:(d,el)=>{if(!arm(el,'Удалятся цели, задачи и финансы. Нажмите ещё раз'))return;S=emptyState();ui.day=null;closeAll();commit('Всё очищено')},
+  currency:()=>openSheet(()=>head('Валюта')+`<form class="f" data-f="currency"><input id="cur" name="c" value="${esc(S.finance.currency)}" placeholder="₸, ₽, $" autocomplete="off" aria-label="Валюта"><button class="btnp" type="submit">Сохранить</button></form>`),
 };
 const F={
-  task:(fd,f)=>{
-    const id=f.dataset.id;
-    const data={title:fd.get('title').trim(),date:fd.get('date'),time:fd.get('time')||'',keyTaskId:fd.get('link')||null};
-    if(!id&&fd.get('repeat')){S.daily.push({id:uid(),title:data.title,time:data.time,from:data.date<TODAY?data.date:TODAY});closeSheet();commit('Ежедневная задача добавлена');return}
-    if(id){const s=subById(id);if(data.date!==s.date)moveSub(s,data.date);Object.assign(s,data);closeSheet();commit('Сохранено');return}
-    const checks=(fd.get('checks')||'').split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({id:uid(),text,done:false}));
-    S.subtasks.push({id:uid(),...data,done:false,moves:0,checks});
-    closeSheet();commit('Добавлено на '+dShort(data.date));
+  add:(fd,f)=>{
+    const raw=(fd.get('t')||'').trim();if(!raw)return;
+    const kind=f.dataset.kind;
+    if(kind==='task'){const {title,time}=parseTitle(raw);S.tasks.push({id:uid(),title,date:f.dataset.d,time,done:false,goalId:''})}
+    else if(kind==='daily'){const {title,time}=parseTitle(raw);S.daily.push({id:uid(),title,time,from:ui.day<TODAY?ui.day:TODAY})}
+    else if(kind==='goal'){goalsOf(ui.ym).push({id:uid(),title:raw,done:false})}
+    const sel=`form[data-f=add][data-kind=${kind}]${f.dataset.d?`[data-d="${f.dataset.d}"]`:''} input`;
+    ui.focus=sel;commit();
   },
-  key:(fd,f)=>{
-    const id=f.dataset.id,data={title:fd.get('title').trim(),due:fd.get('due')||''};
-    if(id)Object.assign(keyById(id),data);else S.keyTasks.push({id:uid(),goalId:f.dataset.g,...data,done:false});
-    closeSheet();commit(id?'Сохранено':'Шаг добавлен');
-  },
-  goal:(fd,f)=>{
-    const id=f.dataset.id,data={title:fd.get('title').trim(),sphereId:fd.get('sphereId')||''};
-    if(id){Object.assign(goalById(id),data);closeSheet();commit('Сохранено');return}
-    const g={id:uid(),...data,done:false};S.goals.push(g);
-    closeSheet();commit('Цель добавлена');openSheet(goalSheet(g.id));
-  },
-  event:(fd,f)=>{
-    const id=f.dataset.id,data={title:fd.get('title').trim(),date:fd.get('date'),time:fd.get('time')||'',goalId:fd.get('goalId')||''};
-    if(id)Object.assign(S.events.find(e=>e.id===id),data);else S.events.push({id:uid(),...data});
-    closeSheet();commit(id?'Сохранено':'Событие добавлено');
-  },
+  task:(fd,f)=>{const t=taskById(f.dataset.id);Object.assign(t,{title:fd.get('title').trim(),date:fd.get('date'),time:fd.get('time')||'',goalId:fd.get('goalId')||''});closeSheet();commit('Сохранено')},
+  daily:(fd,f)=>{Object.assign(S.daily.find(x=>x.id===f.dataset.id),{title:fd.get('title').trim(),time:fd.get('time')||''});closeSheet();commit('Сохранено')},
+  goal:(fd,f)=>{findGoal(f.dataset.id).title=fd.get('title').trim();closeSheet();commit('Сохранено')},
   op:(fd,f)=>{
     const id=f.dataset.id,amount=Math.abs(parseFloat(String(fd.get('amount')).replace(',','.')));
     if(!amount){toast('Введите сумму');return}
-    const data={amount,category:fd.get('category').trim()||OTHER,date:fd.get('date'),note:fd.get('note').trim()};
+    const category=fd.get('category').trim();
+    if(!category){toast('Выберите, '+(f.dataset.t==='income'?'откуда деньги':'на что потрачено'));return}
+    const data={amount,category,date:fd.get('date'),note:fd.get('note').trim()};
     if(data.category===OTHER&&!data.note){toast('Для «Остальное» напишите комментарий');$('#of-note')?.focus();return}
     if(id)Object.assign(S.finance.entries.find(e=>e.id===id),data);
     else S.finance.entries.push({id:uid(),type:f.dataset.t,ts:Date.now(),...data});
-    ui.finYm=data.date.slice(0,7);
+    ui.ym=data.date.slice(0,7);
     closeSheet();commit(id?'Сохранено':(f.dataset.t==='income'?'Доход записан':'Расход записан'));
   },
-  plan:fd=>{const ym=ui.finYm;const i=+fd.get('income')||0,e=+fd.get('expense')||0;if(i||e)S.finance.plans[ym]={income:i,expense:e};else delete S.finance.plans[ym];closeSheet();commit('План сохранён')},
-  daily:(fd,f)=>{const id=f.dataset.id,data={title:fd.get('title').trim(),time:fd.get('time')||''};if(id)Object.assign(S.daily.find(x=>x.id===id),data);else S.daily.push({id:uid(),...data,from:TODAY});closeSheet();commit(id?'Сохранено':'Ежедневная задача добавлена')},
-  namaz:fd=>{const city=fd.get('city');
-    if(city==='custom'&&!(fd.get('lat')&&fd.get('lng')&&fd.get('tz'))){toast('Укажите широту, долготу и часовой пояс');return}
-    S.namaz={on:!!fd.get('on'),city,method:fd.get('method'),asr:fd.get('asr'),...(city==='custom'?{lat:+fd.get('lat'),lng:+fd.get('lng'),tz:+fd.get('tz')}:{})};closeSheet();commit('Сохранено')},
-  check:(fd,f)=>{const s=subById(f.dataset.id);s.checks=s.checks||[];s.checks.push({id:uid(),text:fd.get('text').trim(),done:false});commit()},
-  move:(fd,f)=>{const d=fd.get('date');moveSub(subById(f.dataset.id),d);closeSheet();commit('Перенесено на '+dShort(d))},
-  settings:fd=>{S.month.focus=fd.get('focus').trim();S.finance.currency=fd.get('currency').trim();closeSheet();commit('Сохранено')},
-  sphere:fd=>{const n=fd.get('name').trim();if(n&&!S.spheres.some(s=>s.name===n))S.spheres.push({id:uid(),name:n,color:SPHERE_COLORS[S.spheres.length%SPHERE_COLORS.length]});commit('Сфера добавлена')},
-  newmonth:fd=>{
-    const [start,end]=monthBounds(fd.get('month'));
-    const carry=fd.get('carry')?S.subtasks.filter(s=>!s.done).map(s=>({...s,keyTaskId:null,date:start,moves:0})):[];
-    S.month={start,end,focus:''};S.goals=[];S.keyTasks=[];S.subtasks=carry;S.events=S.events.filter(e=>e.date>=start);
-    ui.day=null;closeAll();location.hash='month';commit('Новый месяц начат');
-  },
+  plan:fd=>{const ym=ui.ym;const i=+fd.get('income')||0,e=+fd.get('expense')||0;if(i||e)S.finance.plans[ym]={income:i,expense:e};else delete S.finance.plans[ym];closeSheet();commit('План сохранён')},
+  currency:fd=>{S.finance.currency=fd.get('c').trim();closeSheet();commit('Сохранено')},
 };
 
 document.addEventListener('click',e=>{
